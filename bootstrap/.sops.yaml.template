@@ -1,0 +1,6 @@
+# SOPS + age 密钥加密规则模板（零明文、可入私有 Git）
+# 使用方式：运行 ~/ws/env/bootstrap/secrets-sync.sh --init-key 自动替换 __AGE_PUBLIC_KEY__
+creation_rules:
+  - path_regex: \.enc\.(json|yaml|yml)$
+    age: >-
+      __AGE_PUBLIC_KEY__

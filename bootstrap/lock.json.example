@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "updated_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+  "repos": {
+    "capabilities": {
+      "path": "~/ws/env/capabilities",
+      "branch": "main",
+      "commit": ""
+    },
+    "projects": {
+      "path": "~/ws/env/projects",
+      "branch": "main",
+      "commit": ""
+    },
+    "llm_wiki": {
+      "path": "~/ws/localStore/llm_wiki",
+      "branch": "main",
+      "commit": ""
+    }
+  }
+}

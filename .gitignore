@@ -1,0 +1,17 @@
+# Environment & local secrets
+.env
+.env.*
+local/
+*.pem
+*.key
+*.enc.json
+
+# OS artifacts
+.DS_Store
+
+# AI workspace runtime & metrics
+.ai/
+.metrics/
+
+# Build outputs
+target/

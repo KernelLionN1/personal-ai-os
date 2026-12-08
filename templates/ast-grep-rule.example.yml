@@ -1,0 +1,21 @@
+# 示例：通过 ast-grep 将重复出现的工程痛点固化为确定性规则
+# 灰度演进流（warning -> error）：
+#   1. 新增规则先设 severity: warning，随日常 pre_review_check.py 零成本观测；
+#   2. 在真实仓库验证零误报（正例必检出、合法易混负例零误报）后，
+#      将 severity 改为 error 并通过 Git 提交人工审批（HITL）转正为阻断门禁。
+
+id: no-bare-except
+language: Python
+severity: warning
+message: "禁止使用裸 except:（会吞掉 KeyboardInterrupt / SystemExit），请捕获明确异常类型。"
+rule:
+  pattern: |
+    try:
+      $$$BODY
+    except:
+      $$$HANDLER
+fix: |
+  try:
+    $$$BODY
+  except Exception:
+    $$$HANDLER

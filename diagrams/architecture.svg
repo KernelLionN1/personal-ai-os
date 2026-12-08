@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 756" width="1120" height="756" role="img" aria-labelledby="title desc">
+  <title id="title">Personal AI OS 2.0 三层轻量架构全景图</title>
+  <desc id="desc">Layer 3 编译调度层单向派发至 Layer 2 执行块（含红色虚线安全边界框），Layer 2 通过确定性 CLI 单向消费 Layer 1 资产块（含左中右单向资产流）。</desc>
+
+  <defs>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 5 9 L 9 1 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-right" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#0284C7"/>
+    </marker>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 13px; fill: #475569; }
+      .layer-title { font-size: 15px; font-weight: 700; }
+      .box-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 12px; fill: #334155; }
+      .code { font-size: 11.5px; fill: #1E293B; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #334155; }
+      .warn-title { font-size: 12.5px; font-weight: 700; fill: #B91C1C; }
+      .warn-body { font-size: 11.5px; fill: #7F1D1D; }
+      .footer { font-size: 12px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1120" height="756" rx="14" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="560" y="38" text-anchor="middle" class="sans title">Personal AI OS 2.0 · 三层轻量架构全景图</text>
+  <text x="560" y="60" text-anchor="middle" class="sans subtitle">Lightweight Harness = Static Asset Deterministic Layer（静态资产确定性引用层） + Cross-Boundary Thin Guardrails（跨边界薄门禁）</text>
+
+  <!-- ==================== LAYER 3 ==================== -->
+  <rect x="40" y="82" width="1040" height="146" rx="12" fill="#EEF2FF" stroke="#6366F1" stroke-width="2"/>
+  <text x="64" y="109" class="sans layer-title" fill="#3730A3">Layer 3 · 编译调度层（Compiled Dispatch Layer · 纯逻辑协议组合 · 0 新子系统包）</text>
+
+  <!-- Track A -->
+  <rect x="64" y="124" width="380" height="86" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.5"/>
+  <text x="80" y="147" class="sans box-title" fill="#312E81">轨道 A · 日常直跑（示意 ~90%）</text>
+  <text x="80" y="168" class="sans body">• 原生 Agent（智能体）直跑，完全绕过本层</text>
+  <text x="80" y="187" class="sans body">• 零外部 Planner / Compiler · 零契约 JSON · 零中间文件</text>
+  <text x="80" y="203" class="mono code">AGENTS.md (≤2KB) + ai-context --json + git_guard.py</text>
+
+  <!-- Track B -->
+  <rect x="464" y="124" width="592" height="86" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="480" y="147" class="sans box-title" fill="#312E81">轨道 B · 同源契约编译调度（示意 ~10% · 跨 Worktree / 只读评审 / 多票）</text>
+  <text x="480" y="168" class="mono code">contract.json (9 键) ─▶ aihub brief --inline-rules ─▶ Orca / ai-flow ─▶ scope_guard</text>
+  <text x="480" y="187" class="sans body">• 演进闭环：真实痛点 ≥2 次 → 隔离试跑 → ast-grep 灰度 / ctrim → Git 人工审批（HITL）</text>
+  <text x="480" y="203" class="sans body">• 知识晋升：dailyStore（人类区）手选 → aihub vault check-write → llm_wiki（长期区）</text>
+
+  <!-- Arrow L3 -> L2 -->
+  <line x1="560" y1="228" x2="560" y2="266" stroke="#475569" stroke-width="2" marker-end="url(#arrow-down)"/>
+  <rect x="330" y="236" width="460" height="22" rx="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="560" y="251" text-anchor="middle" class="sans edge-label">单向派发与同源契约验真（不接管微观推理 · 0 常驻守护进程）</text>
+
+  <!-- ==================== LAYER 2 ==================== -->
+  <rect x="40" y="272" width="1040" height="196" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="64" y="299" class="sans layer-title" fill="#065F46">Layer 2 · 执行块（Execution Block · 原生宿主 + 确定性门禁链 + 只读观测）</text>
+
+  <!-- L2 Top Row: 3 cards -->
+  <rect x="64" y="312" width="320" height="62" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="80" y="334" class="sans box-title">原生宿主（Native Hosts）</text>
+  <text x="80" y="354" class="sans body">Codex / Claude Code / Cursor / Antigravity</text>
+  <text x="80" y="368" class="sans subtitle">100% 保留微观代码理解与 TDD（测试驱动开发）</text>
+
+  <rect x="400" y="312" width="330" height="62" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="416" y="334" class="sans box-title">编排与多票状态（Orchestration）</text>
+  <text x="416" y="354" class="mono code">Orca (多 Worktree 单通道) · ai-flow (唯一状态)</text>
+  <text x="416" y="368" class="sans subtitle">POSIX 文件锁独占 claim · policy_sha256 防降级</text>
+
+  <rect x="746" y="312" width="310" height="62" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="762" y="334" class="sans box-title">只读观测（Read-Only Console）</text>
+  <text x="762" y="354" class="mono code">harness-console (Go · 127.0.0.1:8787)</text>
+  <text x="762" y="368" class="sans subtitle">聚合四仓版本锁与脱敏审计 · 绝不回显明文凭证</text>
+
+  <!-- L2 Bottom Row: Red Dashed Security Boundary Box -->
+  <rect x="64" y="386" width="992" height="68" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="80" y="407" class="sans warn-title">安全边界红线（Security Boundary）：本地仓级防误操作护栏 ≠ OS（操作系统）强隔离沙箱</text>
+  <text x="80" y="427" class="mono warn-body">事前：git_guard.py (唯一真源 · Fail-Closed)  |  事后：scope_guard.py ─▶ pre_review_check.py (ast-grep+dryer) ─▶ ctrim ─▶ affected_tests verify</text>
+  <text x="80" y="445" class="sans warn-body">边界诚实声明：仅审计单 Git 仓工作树与涉改符号链接，无法隔离仓外读写、环境变量凭证读取或外网访问；未过独立隔离验证前严禁无人值守改主干。</text>
+
+  <!-- Arrow L2 -> L1 -->
+  <line x1="560" y1="468" x2="560" y2="506" stroke="#475569" stroke-width="2" marker-end="url(#arrow-down)"/>
+  <rect x="260" y="476" width="600" height="22" rx="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="560" y="491" text-anchor="middle" class="sans edge-label">仅通过确定性 CLI (--json) 单向消费（AST 单测 test_layer_boundary 锁死 0 反向 import）</text>
+
+  <!-- ==================== LAYER 1 ==================== -->
+  <rect x="40" y="512" width="1040" height="196" rx="12" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
+  <text x="64" y="539" class="sans layer-title" fill="#075985">Layer 1 · 资产块（Asset Block · 静态真源 · 0 执行态 · 左 → 中 → 右 单向收敛流）</text>
+
+  <!-- Left: Upstream -->
+  <rect x="64" y="554" width="286" height="136" rx="8" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="80" y="577" class="sans box-title" fill="#0369A1">左 · 外部与生态来源（Upstream）</text>
+  <text x="80" y="601" class="mono code">~/.agents/skills/</text>
+  <text x="80" y="618" class="sans subtitle">外部 Skill 安装器默认落点</text>
+  <text x="80" y="641" class="mono code">~/ws/env/upstream/cli/</text>
+  <text x="80" y="658" class="sans subtitle">第三方源码 CLI（wrapper 暴露）</text>
+  <text x="80" y="679" class="sans body">原始拆书 / 剪藏 / 笔记原物料</text>
+
+  <!-- Arrow Left -> Center -->
+  <line x1="350" y1="622" x2="398" y2="622" stroke="#0284C7" stroke-width="2" marker-end="url(#arrow-right)"/>
+  <text x="374" y="612" text-anchor="middle" class="sans edge-label" fill="#0369A1">收口</text>
+
+  <!-- Center: Single Source of Truth -->
+  <rect x="404" y="554" width="312" height="136" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <text x="420" y="577" class="sans box-title" fill="#0369A1">中 · 唯一静态真源（Single Source）</text>
+  <text x="420" y="601" class="mono code">capabilities/{skills,agents,rules,mcp,scripts}</text>
+  <text x="420" y="622" class="mono code">projects/&lt;repo&gt;/{context,factory,summaries}</text>
+  <text x="420" y="643" class="mono code">localStore/{dailyStore,glossary,llm_wiki}</text>
+  <text x="420" y="664" class="mono code">MANIFEST.md</text>
+  <text x="420" y="681" class="sans subtitle">aihub manifest 原子生成 · 0 执行态 · 严禁手改</text>
+
+  <!-- Arrow Center -> Right -->
+  <line x1="716" y1="622" x2="764" y2="622" stroke="#0284C7" stroke-width="2" marker-end="url(#arrow-right)"/>
+  <text x="740" y="612" text-anchor="middle" class="sans edge-label" fill="#0369A1">投影</text>
+
+  <!-- Right: Consumers & Deterministic CLI -->
+  <rect x="770" y="554" width="286" height="136" rx="8" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="786" y="577" class="sans box-title" fill="#0369A1">右 · 确定性 CLI 与四端投影</text>
+  <text x="786" y="601" class="mono code">aihub sync</text>
+  <text x="786" y="617" class="sans subtitle">幂等软链至四端（禁覆写 Cursor hooks）</text>
+  <text x="786" y="639" class="mono code">ai-context --json · mcp-call</text>
+  <text x="786" y="659" class="mono code">aihub vault check-write --json</text>
+  <text x="786" y="679" class="mono code">aihub doctor · aihub audit --since 7d</text>
+
+  <!-- Footer -->
+  <rect x="40" y="720" width="1040" height="26" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="560" y="737" text-anchor="middle" class="sans footer">4 条防重型硬红线：① 日常直跑零拦截  ·  ② 零新子系统包  ·  ③ Git 替代封存与算分  ·  ④ 安全边界诚实声明</text>
+</svg>

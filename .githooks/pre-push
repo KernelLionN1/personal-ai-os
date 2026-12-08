@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Generic pre-push sanitization guardrail.
+# Blocks hardcoded macOS user paths, private key headers, common token patterns,
+# and optional local deny-terms from ~/.config/ai-os-export/deny-terms.txt.
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+DENY_FILE="${HOME}/.config/ai-os-export/deny-terms.txt"
+SELF_PATH=".githooks/pre-push"
+FAILED=0
+
+log_err() { printf '[pre-push][BLOCKED] %s\n' "$*" >&2; }
+log_ok()  { printf '[pre-push][OK] %s\n' "$*"; }
+
+# Collect tracked files (excluding this hook script itself)
+TRACKED_FILES=()
+while IFS= read -r -d '' file; do
+  if [[ "$file" != "$SELF_PATH" ]]; then
+    TRACKED_FILES+=("$file")
+  fi
+done < <(git -C "$REPO_ROOT" ls-files -z)
+
+if [[ ${#TRACKED_FILES[@]} -eq 0 ]]; then
+  log_ok "No tracked files to scan."
+  exit 0
+fi
+
+scan_regex() {
+  local label="$1"
+  local pattern="$2"
+  local matches
+  matches="$(git -C "$REPO_ROOT" grep -n -E -I "$pattern" -- "${TRACKED_FILES[@]}" 2>/dev/null || true)"
+  if [[ -n "$matches" ]]; then
+    log_err "Detected ${label}:"
+    printf '%s\n' "$matches" >&2
+    FAILED=1
+  fi
+}
+
+# 1. Hardcoded macOS user paths (e.g. /Users/<username>)
+scan_regex "hardcoded /Users/<user> path" '/Users/[A-Za-z0-9._-]+'
+
+# 2. Private key headers & age secret keys
+scan_regex "private key material" '(-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|AGE-SECRET-KEY-1[0-9A-Z]+)'
+
+# 3. Common API token / credential formats
+scan_regex "potential API token or secret" '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})'
+
+# 4. Optional local deny-terms list (one literal term per line; '#' comments ignored)
+if [[ -f "$DENY_FILE" ]]; then
+  while IFS= read -r raw_term || [[ -n "$raw_term" ]]; do
+    term="$(printf '%s' "$raw_term" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+    [[ -z "$term" || "$term" == \#* ]] && continue
+    matches="$(git -C "$REPO_ROOT" grep -n -F -i -I -- "$term" "${TRACKED_FILES[@]}" 2>/dev/null || true)"
+    if [[ -n "$matches" ]]; then
+      log_err "Matched local deny-term '${term}':"
+      printf '%s\n' "$matches" >&2
+      FAILED=1
+    fi
+  done < "$DENY_FILE"
+fi
+
+if [[ $FAILED -ne 0 ]]; then
+  log_err "Push aborted. Sanitize the flagged matches above before pushing."
+  exit 1
+fi
+
+log_ok "Sanitization checks passed (${#TRACKED_FILES[@]} tracked files scanned)."
+exit 0

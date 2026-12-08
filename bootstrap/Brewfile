@@ -1,0 +1,39 @@
+# Managed by ai-workspace bootstrap
+# 精简主力研发环境 Brewfile（经 `brew info --json=v2` 校验）
+#
+# 使用方式：
+#   brew bundle check --file="$HOME/ws/env/bootstrap/Brewfile"
+#   brew bundle install --file="$HOME/ws/env/bootstrap/Brewfile"
+#
+# 非 Brewfile 独立客户端（见 README.md 与 bootstrap.sh --tools）：
+#   - Antigravity 桌面端（官方安装器或 cask `antigravity`）
+#   - Claude Code（官方安装器或 cask `claude-code`）
+#   - Codex CLI（通过 npm `@openai/codex` 统一供给，避免与 cask `codex` 双份冲突）
+#   - Orca（需专用 tap `stablyai/orca/orca`，注意官方 cask `orca` 是 Plotly 图表工具）
+
+# --- Core CLI (homebrew/core) ---
+brew "uv"
+brew "ripgrep"
+brew "fd"
+brew "ast-grep"
+brew "git-delta"
+brew "lazygit"
+brew "tmux"
+brew "zellij"
+brew "yazi"
+brew "starship"
+brew "rtk"
+brew "poppler"
+brew "pyenv"
+brew "goenv"
+brew "sops"
+brew "age"
+
+# --- Desktop & CLI Casks (homebrew/cask) ---
+cask "ghostty"
+cask "orbstack"
+cask "obsidian"
+cask "antigravity-cli"
+
+# --- Optional Casks (按需取消注释安装) ---
+# cask "cursor"

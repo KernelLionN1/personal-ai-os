@@ -1,0 +1,19 @@
+# Managed by ai-workspace bootstrap
+version: 1
+
+workspace:
+  root: __HOME__/ws/env
+  capabilities: __HOME__/ws/env/capabilities
+  vault_root: __HOME__/ws/localStore
+  daily_store: __HOME__/ws/localStore/dailyStore
+  glossary: __HOME__/ws/localStore/glossary
+  knowledge: __HOME__/ws/localStore/llm_wiki
+  internal_projects: __HOME__/ws/env/projects
+
+projects:
+  example-app:
+    path: __HOME__/ws/project/example-app
+    memory_dir: __HOME__/ws/env/projects/example-app/summaries
+  example-service:
+    path: __HOME__/ws/project/example-service
+    memory_dir: __HOME__/ws/env/projects/example-service/summaries
