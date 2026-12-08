@@ -33,9 +33,10 @@ Layer 3（编译调度层）不是后台服务、消息队列或独立编排框�
 ```text
 contract.json（唯一任务契约 · 严格 9 键 Schema）
       │
-      ├──[1. 派单编译]──▶ aihub brief --contract <file> --inline-rules --out brief.md
+      ├──[1. 派单编译]──▶ aihub brief --contract <file> --inline-rules [--skill <name>] --out brief.md
       │                   • Fail-Closed 校验：拒未知键 / 重复键 / 冲突 --task；写模式拒空/根/../绝对 allowed_paths
-      │                   • 静态内联角色 on_demand_rules，生成稳定 asset_sha256
+      │                   • 静态内联角色 on_demand_rules，按需动态挂接 --skill / --inline-skill，自动叠加
+      │                     projects/<your-repo>/agent_overlays/{common.md,<role>.md} 项目门禁，生成 asset_sha256
       │
       ├──[2. 单通道派发]─▶ Orca 派发至目标原生 Agent（独立 Worktree；多票时由 ai-flow 管独占 claim）
       │
@@ -48,6 +49,12 @@ contract.json（唯一任务契约 · 严格 9 键 Schema）
   `schema_version`、`task_id`、`base_commit`、`role`、`task`、`objective`、`readonly`、`allowed_paths`、`checks`。
 - **只读模式强约束**：当 `readonly: true` 时，交卷阶段任何 1 字节工作树修改或新增未跟踪文件都会被 `scope_guard.py` 直接判失败。
 - **静态样例**：[编码契约模板](../templates/contract.coding.json) · [只读评审契约模板](../templates/contract.readonly.json)。
+- **按执行边界拆分的 5 个正交共享角色**（`capabilities/agents/shared/*.yaml`，不按公司职能部门膨胀，全局零项目硬编码）：
+  - `chief-of-staff`（编排主控，不直接写业务源码；含 `fix:` 或核心模块大改收口时触发 `code-auditor`）；
+  - `coder`（全栈 TDD 实现与返修执行者，通过 `aihub brief --skill` 按任务动态挂载前端/UI/特定栈技能）；
+  - `code-reviewer`（只读常规评审：Spec 需求同步 + Standards 双轴审查 + 当前项目门禁叠加）；
+  - `code-auditor`（只读深度代码体检与反例猎手，独立于 Spec 同步审查：结合 `ub-mode` 三工具与反馈加速、两阶段瘦身、Bug 升格测试、隐含不变量反例构造，产出可回派 `coder` 的 `[Cage]`/`[Actions]` 红灯票）；
+  - `content-distiller`（多媒介拆解与知识库三分区沉淀）。
 
 ---
 

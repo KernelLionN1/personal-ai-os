@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task_id": "EXAMPLE-001",
   "base_commit": "<git-rev-parse-HEAD>",
-  "role": "backend-coder",
+  "role": "coder",
   "task": "实现 example-app 订单查询接口的参数校验与单测",
   "objective": "仅在允许路径内完成最小改动并补齐异常边界测试，通过机械预检与受影响测试门禁。",
   "readonly": false,
