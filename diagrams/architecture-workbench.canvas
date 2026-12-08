@@ -1,0 +1,122 @@
+{
+  "nodes": [
+    {
+      "id": "n_overview",
+      "type": "file",
+      "file": "docs/00-architecture-overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 520,
+      "color": "5"
+    },
+    {
+      "id": "n_usage",
+      "type": "file",
+      "file": "README.md",
+      "x": 0,
+      "y": 620,
+      "width": 460,
+      "height": 540,
+      "color": "2"
+    },
+    {
+      "id": "n_layer3",
+      "type": "file",
+      "file": "docs/03-layer3-compiled-dispatch.md",
+      "x": 580,
+      "y": 0,
+      "width": 480,
+      "height": 320,
+      "color": "6"
+    },
+    {
+      "id": "n_layer2",
+      "type": "file",
+      "file": "docs/02-layer2-execution-block.md",
+      "x": 580,
+      "y": 420,
+      "width": 480,
+      "height": 320,
+      "color": "5"
+    },
+    {
+      "id": "n_layer1",
+      "type": "file",
+      "file": "docs/01-layer1-asset-block.md",
+      "x": 580,
+      "y": 840,
+      "width": 480,
+      "height": 320,
+      "color": "4"
+    },
+    {
+      "id": "n_excalidraw",
+      "type": "file",
+      "file": "diagrams/architecture.excalidraw.md",
+      "x": 1180,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_overview_l3",
+      "fromNode": "n_overview",
+      "fromSide": "right",
+      "toNode": "n_layer3",
+      "toSide": "left",
+      "label": "三层架构导览"
+    },
+    {
+      "id": "e_l3_l2",
+      "fromNode": "n_layer3",
+      "fromSide": "bottom",
+      "toNode": "n_layer2",
+      "toSide": "top",
+      "label": "单向派发与同源契约验真"
+    },
+    {
+      "id": "e_l2_l1",
+      "fromNode": "n_layer2",
+      "fromSide": "bottom",
+      "toNode": "n_layer1",
+      "toSide": "top",
+      "label": "确定性 CLI (--json) 单向消费 · 0 反向 import"
+    },
+    {
+      "id": "e_overview_usage",
+      "fromNode": "n_overview",
+      "fromSide": "bottom",
+      "toNode": "n_usage",
+      "toSide": "top",
+      "label": "快速上手与总览"
+    },
+    {
+      "id": "e_usage_l2",
+      "fromNode": "n_usage",
+      "fromSide": "right",
+      "toNode": "n_layer2",
+      "toSide": "left",
+      "label": "90% 原生直跑与门禁收口"
+    },
+    {
+      "id": "e_usage_l3",
+      "fromNode": "n_usage",
+      "fromSide": "right",
+      "toNode": "n_layer3",
+      "toSide": "left",
+      "label": "10% 编译调度与演进闭环"
+    },
+    {
+      "id": "e_l2_diagram",
+      "fromNode": "n_layer2",
+      "fromSide": "right",
+      "toNode": "n_excalidraw",
+      "toSide": "left",
+      "label": "全景架构图"
+    }
+  ]
+}

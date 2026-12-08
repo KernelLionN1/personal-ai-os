@@ -29,7 +29,9 @@ personal-ai-os/
 ├── .githooks/
 │   └── pre-push                       # 推送前通用脱敏防呆门禁（支持本机自定义黑名单）
 ├── diagrams/
-│   └── architecture.svg               # 三层轻量架构全景图（GitHub 原生 SVG 渲染）
+│   ├── architecture.svg               # 三层轻量架构全景图（GitHub 原生 SVG 渲染）
+│   ├── architecture.excalidraw.md     # Excalidraw 矢量源文件（支持 Obsidian 二次编辑）
+│   └── architecture-workbench.canvas  # Obsidian Canvas 活文档工作台（直链本仓 docs/ 与架构图）
 ├── docs/                              # 三层架构基线分册（只读脱敏派生）
 │   ├── 00-architecture-overview.md    # 00 · 三层全景、CLI/LLM 切分、物理分区与升级条件
 │   ├── 01-layer1-asset-block.md       # 01 · Layer 1 资产块（静态真源与确定性查询）
