@@ -24,8 +24,9 @@
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Layer 2 · 执行块（Execution Block，原生宿主 + 事后确定性门禁）                │
 │  Codex / Claude Code / Cursor / Antigravity · Orca · ai-flow (唯一多票状态)   │
-│  事前：git_guard.py（全局唯一真源，Fail-Closed）                              │
-│  事后：scope_guard.py / pre_review_check.py (ast-grep+dryer) / ctrim / 仓门禁│
+│  事前：git_guard.py（全局唯一真源，Fail-Closed）· 轨道 B 非阻塞 Stop 轻提醒   │
+│  事后：scope_guard / pre_review_check / verify_router + with_live_service     │
+│        + run_ub_diff + receipt_check（--expect-audit/--expect-live）+ 仓门禁  │
 │  只读观测：Go 单二进制 harness-console (127.0.0.1:8787，纯投影 + obsidian://) │
 └───────────────────────────────────────┬──────────────────────────────────────┘
                                         │  仅通过确定性 CLI (--json) 单向消费
@@ -49,7 +50,7 @@
 | --- | --- | --- |
 | 角色门禁、按需规则装配与冷启动上下文 | **100% CLI（命令行界面）确定性** | `aihub brief --inline-rules`（已预加载原生角色会话可显式加 `--thin` 防角色模板重复注入，详规则见 [03 册](03-layer3-compiled-dispatch.md)）与 `ai-context --json` 消除模型漏读规范与全盘递归扫描。 |
 | 代码依赖、静态规则与 AST/CST 变换 | **100% CLI 确定性** | 强制走 `facts_query.py`、`pre_review_check.py`（含 `ast-grep` 与 `dryer`）、`ctrim`（基于 LibCST（具体语法树））与业务仓 `affected_tests verify`。 |
-| 交付越界与知识库写前防重校验 | **100% CLI 确定性** | `scope_guard.py`、`receipt_check.py` 与 `aihub vault check-write` 机械裁决，不信模型自述。 |
+| 交付越界、变更面路由与回执验真 | **100% CLI 确定性** | `scope_guard.py`、`verify_router.py`（四档分档与模型槽位解析）、`receipt_check.py --fail-on-block`（`NO_GO`/`CONDITIONAL_GO`/`FINDINGS` 统一阻断 + `--expect-audit`/`--expect-live` 受信报告附检）与 `aihub vault check-write` 机械裁决，不信模型自述。 |
 | 需求质疑、模块设计与 TDD（测试驱动开发） | **保留 LLM（大语言模型）语义判断** | 模糊意图消歧、模块边界设计与异常边界测试不可硬编码替代。 |
 | 开放式 Skill 选型与深层代码评审 | **CLI 窄化 + LLM 终判** | CLI 先收窄候选集或跑 3 秒机械预检，LLM 仅做最终语义裁决。 |
 
@@ -80,7 +81,7 @@
 │   ├── capabilities/                        #   [Git A] Skills / Agents / Rules / MCP / Scripts / 单测
 │   │   └── scripts/
 │   │       ├── 资产侧：aihub / aihub_core / context_loader / mcp-call / memory_review（AST 禁 import 执行侧）
-│   │       └── 执行侧：ai_flow / receipt_check / hooks/git_guard（逻辑隔离，按需再拆仓）
+│   │       └── 执行侧：ai_flow / receipt_check / verify_router / with_live_service / run_ub_diff / hooks/{git_guard,track_b_stop_reminder}
 │   ├── projects/                            #   [Git D] 项目级共享资产唯一真源（不含大体积 archive）
 │   │   ├── _shared/                         #     跨项目冷启动导航与只读控制台源码（harness-console）
 │   │   └── <your-repo>/                     #     context / factory (facts_query, pre_review_check, ctrim, scope_guard) / summaries

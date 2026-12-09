@@ -39,7 +39,8 @@ contract.json（唯一任务契约 · 严格 9 键 Schema）
       │                     省略静态角色正文，仅保留本次动态技能、项目门禁、契约、内联规则、上下文指针、任务正文与 [执行门禁] 尾注
       │                   • 静态内联角色 on_demand_rules，按需动态挂接 --skill / --inline-skill，自动叠加
       │                     projects/<your-repo>/agent_overlays/{common.md,<role>.md} 项目门禁，生成 asset_sha256（覆盖实际输出正文，不代表宿主已加载的角色版本）
-      │                   • 任务门禁尾注按有效 readonly 与角色职责生成：受支持只读角色（code-reviewer / code-auditor）自检强制 --no-record，只读契约下的可写角色自动跳过可写 TDD 门禁，非编码可写角色不收到不可执行的编码预检与回执命令
+      │                   • 支持 `--resolve-model [--json]` 按 `ai-hub.yaml` `model_slots` 解析目标客户端动态模型槽位（未显式开启时拒绝静默忽略模型覆写）
+      │                   • 任务门禁尾注按有效 readonly 与角色职责生成：唯一研发只读角色（code-reviewer）自检强制 --no-record（挂载 code-audit / live-verify-gate 时附 --expect-audit / --expect-live），只读契约下的可写角色自动跳过可写 TDD 门禁，非编码可写角色不收到不可执行的编码预检与回执命令
       │
       ├──[2. 单通道派发]─▶ Orca 派发至目标原生 Agent（独立 Worktree；多票时由 ai-flow 管独占 claim）
       │
@@ -53,11 +54,10 @@ contract.json（唯一任务契约 · 严格 9 键 Schema）
 - **只读模式强约束**：当 `readonly: true` 时，交卷阶段任何 1 字节工作树修改或新增未跟踪文件都会被 `scope_guard.py` 直接判失败。
 - **静态样例**：[编码契约模板](../templates/contract.coding.json) · [只读评审契约模板](../templates/contract.readonly.json)。
 - **防冲突与无头角色精简原则**：面向人类交互的上游 Skill（技能，含用户反问、默认跑全量测试或嵌套拉起子代理等指令）保留在主控或交互入口，**禁止**全量内联或登记为无头（Headless）叶子角色的常规触发技能；叶子角色在自身 YAML（数据序列化格式）护栏中固化极简、无冲突的执行基线，特定技术栈与项目专属门禁通过 `--skill` / `--inline-skill` 或 `agent_overlays/{common.md,<role>.md}` 按需叠加。
-- **按执行边界拆分的 5 个正交共享角色**（`capabilities/agents/shared/*.yaml`，不按公司职能部门膨胀，全局零项目硬编码）：
-  - `chief-of-staff`（编排主控，不直接写业务源码；缺陷修复或改动触及核心状态/权限/并发路径收口时触发 `code-auditor`）；
+- **按执行边界拆分的 4 个正交共享角色**（`capabilities/agents/shared/*.yaml`，研发线严格收敛为 `1 coder 写 + 1 code-reviewer 读`，全局零项目硬编码）：
+  - `chief-of-staff`（编排主控，不直接写业务源码；按 `verify_router.py` 变更面路由并行扇出独立只读 `code-reviewer` 会话，并用 `receipt_check.py --fail-on-block` 把关合并）；
   - `coder`（全栈 TDD（测试驱动开发）实现与返修执行者：护栏内聚无冲突垂直切片基线，不内联重型交互 Skill，通过 `aihub brief --skill` 按任务动态挂载专业栈技能）；
-  - `code-reviewer`（只读常规评审：单叶子直接完成 Spec（需求规格）同步 + Standards（编码规范）双轴审查 + 当前项目门禁叠加，不嵌套再派子代理）；
-  - `code-auditor`（只读深度代码体检与反例猎手，独立于 Spec 同步审查：结合 `ub-mode` 三工具与反馈加速、两阶段瘦身、Bug 升格测试、隐含不变量反例构造，产出可回派 `coder` 的 `[Cage]`/`[Actions]` 红灯票）；
+  - `code-reviewer`（唯一研发只读评估基座：默认单叶子完成 Spec（需求规格）同步 + Standards（编码规范）双轴审查与项目门禁叠加，不嵌套再派子代理；需要深度体检/反例猎手或无 Mock 实机验真时，通过 `aihub brief --role code-reviewer --skill code-audit` 或 `--skill live-verify-gate` 动态挂载，原 `code-auditor` 已降格收口为长尾 Skill `code-audit`）；
   - `content-distiller`（多媒介拆解与知识库三分区沉淀）。
 
 ---

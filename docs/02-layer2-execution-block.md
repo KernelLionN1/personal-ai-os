@@ -23,6 +23,9 @@
   - 拦截危险 Git 写操作（强制推送、破坏性重置等）与业务仓残留 `.ai/factory` 脑裂；
   - 遇到损坏 JSON、畸形未闭合引号或解析异常一律拒绝放行；
   - 注入 `AIHUB_READONLY=1` 进入只读审计模式时，拦截一切变更工作树的 Git 命令；若审计日志（`~/ws/scratch/logs/hook_audit.jsonl`）写入失败亦直接 `deny`，绝不降级放行。
+- **轨道 B 专属非阻塞 `Stop` Hook（`track_b_stop_reminder.py`）**：
+  - 正向准入 `AIHUB_TRACK=B`（未设轨道变量、轨道 A、`AIHUB_READONLY=1`、重入、非路由仓、空 diff 与纯文档改动一律零拦截静默返回 `{}`）；仅在命中含 `verify_routes.json` 的业务仓非空代码改动时输出非阻塞 `systemMessage` 轻提醒（子进程探测与路由 7.5s 预算，任何异常或解释器故障兜底退出 `0`）。
+  - 通过 `aihub sync`（`ai-hub.yaml` `adapters.claude.stop_hook` → `adapters.py:sync_claude_stop_hook`）幂等接入 Claude Code `settings.json`，使用显式受管标记保留同组用户 Hook，并在备份前硬拒绝大小写无关的 `.cursor`、`hooks.json` 与非系统祖先符号链接。
 
 ---
 
@@ -37,9 +40,11 @@ Worker（工作智能体）交卷（如 `worker_done`）仅代表完成执行，
 | **3. 确定性代码变换** | `factory/tools/ctrim` | 基于 LibCST（具体语法树）的 Python 冗余注释精简，具备异常原子回滚与 `verify-ast` / `verify-contracts` 校验；禁止自动删除语义不确定的防御代码。 |
 | **4. 业务仓权威门禁** | 业务仓自带门禁（如 `uv run python -m scripts.affected_tests verify`） | 校验 `HEAD` 匹配、工作树干净且受影响测试全部通过；合并前永不绕过。 |
 
-### 按需触发的重型度量工具（默认绝不自动跑）
-- **`crapper`**（圈复杂度/风险分析）与 **`mutator`**（单文件变异测试）归属第三方源码 CLI，托管于 `~/ws/env/upstream/cli/` 并经 `~/.local/bin/` wrapper 暴露。
-- **调用红线**：仅在人工或 AI（如只读角色 `code-auditor`）针对特定高风险模块显式触发时单点执行，**默认绝不接入日常自动门禁**，避免拖慢开发反馈回路；其中 `mutator` 仅允许在 `/tmp` 隔离副本运行，严禁原地修改目标 Worktree（工作树），运行完毕须及时清理临时度量产物。
+### 按需组合式 Generator / Evaluator（生成器 / 评估器）验真闭环（默认绝不侵入日常轨道 A）
+- **变更面四档路由（`verify_router.py`）**：读取 `projects/<your-repo>/factory/verify_routes.json`，基于 NUL 分隔 `git diff --name-status -z`（重命名同时评估源与目标路径）确定性路由至 `docs_only / standard / live / ub / live+ub`，并经 `aihub brief --resolve-model --json` 解析 `ai-hub.yaml` 动态模型槽位（配置损坏或槽位解析失败均 `Fail-Closed`）。
+- **临时 Worktree 隔离 UB-Diff（`run_ub_diff.py`）**：封装第三方源码 CLI `dryer`、`crapper`（圈复杂度）与 `mutator`（单文件变异测试），强制仅接受干净提交，在 `/tmp` 独占 detached worktree 中运行；自动剥离主仓 `PYTHONPATH` 并逐模块验证导入隔离（`--import-probe-timeout` 默认 `45s`、上界 `600s`），退出时强制回收 PGID（进程组标识符）并核验 `git worktree list` 注销。仅由独立只读会话（`code-reviewer --skill code-audit`）按需触发，默认绝不接入日常自动门禁。
+- **托管无 Mock 实机验真（`with_live_service.py` + `live-verify-gate`）**：按动态空闲回环端口拉起本地服务，执行无重定向健康探针与 `--expect-body` 实例身份核验、0700/0600 `O_NOFOLLOW` 脱敏日志与全 PGID 回收校验（`cleanup_verified`）；依赖或凭证缺失时以退出码 `10` 输出结构化 `[LiveVerifyRequest]` 交由人类拍板，绝不静默跳过或假绿。
+- **回执强门禁（`receipt_check.py`）**：收口为 `coder` 与唯一研发只读角色 `code-reviewer`，支持 `--expect-audit` 与 `--expect-live`（绑定主控持有的 `with_live_service.py` 受信 JSON 报告、`run_id`、`head_sha`、`smoke_cmd` 与 `cleanup_verified`）；`NO_GO`、`CONDITIONAL_GO` 与 `FINDINGS` 统一置 `blocks_merge=true`（`--fail-on-block` 退出码 `2`），`docs-only` 豁免强制显式 `--base` 与严格文档扩展名白名单校验。
 
 ---
 
