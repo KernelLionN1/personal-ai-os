@@ -14,7 +14,7 @@
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Layer 3 · 编译调度层（Compiled Dispatch Layer，纯逻辑组合协议，0 新子系统包）  │
-│  仅组合现役：aihub brief --contract --inline-rules + Orca + ai-flow(多票)    │
+│  仅组合现役：aihub brief --contract --inline-rules [--thin] + Orca + ai-flow  │
 │              + scope_guard.py --contract                                     │
 │  ★ 日常常规任务（示意 ~90%）完全绕过本层，原生 Agent 直跑、零新增步骤          │
 │  ★ 跨边界/多票/探索固化（示意 ~10%）按需启用；单票手动触发，多票才启 ai-flow   │
@@ -47,7 +47,7 @@
 
 | 能力域 | 归属机制 | 工程理由 |
 | --- | --- | --- |
-| 角色门禁、按需规则装配与冷启动上下文 | **100% CLI（命令行界面）确定性** | `aihub brief --inline-rules` 与 `ai-context --json` 消除模型漏读规范与全盘递归扫描。 |
+| 角色门禁、按需规则装配与冷启动上下文 | **100% CLI（命令行界面）确定性** | `aihub brief --inline-rules`（已预加载原生角色会话可显式加 `--thin` 防角色模板重复注入，详规则见 [03 册](03-layer3-compiled-dispatch.md)）与 `ai-context --json` 消除模型漏读规范与全盘递归扫描。 |
 | 代码依赖、静态规则与 AST/CST 变换 | **100% CLI 确定性** | 强制走 `facts_query.py`、`pre_review_check.py`（含 `ast-grep` 与 `dryer`）、`ctrim`（基于 LibCST（具体语法树））与业务仓 `affected_tests verify`。 |
 | 交付越界与知识库写前防重校验 | **100% CLI 确定性** | `scope_guard.py`、`receipt_check.py` 与 `aihub vault check-write` 机械裁决，不信模型自述。 |
 | 需求质疑、模块设计与 TDD（测试驱动开发） | **保留 LLM（大语言模型）语义判断** | 模糊意图消歧、模块边界设计与异常边界测试不可硬编码替代。 |
