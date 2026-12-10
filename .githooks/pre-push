@@ -26,36 +26,51 @@ if [[ ${#TRACKED_FILES[@]} -eq 0 ]]; then
   exit 0
 fi
 
+print_locations_only() {
+  local rule_id="$1"
+  local raw_matches="$2"
+  local line loc
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    # Strip matched content after path:line: so sensitive text is never echoed to logs.
+    loc="$(printf '%s\n' "$line" | sed -E 's/^([^:]+:[0-9]+):.*/\1/')"
+    printf '  %s [%s]\n' "$loc" "$rule_id" >&2
+  done <<< "$raw_matches"
+}
+
 scan_regex() {
-  local label="$1"
-  local pattern="$2"
+  local rule_id="$1"
+  local label="$2"
+  local pattern="$3"
   local matches
   matches="$(git -C "$REPO_ROOT" grep -n -E -I "$pattern" -- "${TRACKED_FILES[@]}" 2>/dev/null || true)"
   if [[ -n "$matches" ]]; then
-    log_err "Detected ${label}:"
-    printf '%s\n' "$matches" >&2
+    log_err "Detected ${label} (${rule_id}):"
+    print_locations_only "$rule_id" "$matches"
     FAILED=1
   fi
 }
 
 # 1. Hardcoded macOS user paths (e.g. /Users/<username>)
-scan_regex "hardcoded /Users/<user> path" '/Users/[A-Za-z0-9._-]+'
+scan_regex "R1:user-path" "hardcoded /Users/<user> path" '/Users/[A-Za-z0-9._-]+'
 
 # 2. Private key headers & age secret keys
-scan_regex "private key material" '(-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|AGE-SECRET-KEY-1[0-9A-Z]+)'
+scan_regex "R2:private-key" "private key material" '(-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|AGE-SECRET-KEY-1[0-9A-Z]+)'
 
 # 3. Common API token / credential formats
-scan_regex "potential API token or secret" '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})'
+scan_regex "R3:api-token" "potential API token or secret" '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})'
 
 # 4. Optional local deny-terms list (one literal term per line; '#' comments ignored)
 if [[ -f "$DENY_FILE" ]]; then
+  deny_line_no=0
   while IFS= read -r raw_term || [[ -n "$raw_term" ]]; do
+    deny_line_no=$((deny_line_no + 1))
     term="$(printf '%s' "$raw_term" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
     [[ -z "$term" || "$term" == \#* ]] && continue
     matches="$(git -C "$REPO_ROOT" grep -n -F -i -I -- "$term" "${TRACKED_FILES[@]}" 2>/dev/null || true)"
     if [[ -n "$matches" ]]; then
-      log_err "Matched local deny-term '${term}':"
-      printf '%s\n' "$matches" >&2
+      log_err "Matched local deny-term rule (R4:deny-term#${deny_line_no}):"
+      print_locations_only "R4:deny-term#${deny_line_no}" "$matches"
       FAILED=1
     fi
   done < "$DENY_FILE"

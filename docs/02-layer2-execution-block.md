@@ -37,7 +37,7 @@ Worker（工作智能体）交卷（如 `worker_done`）仅代表完成执行，
 | --- | --- | --- |
 | **1. 全树越界终审** | `factory/tools/scope_guard.py --contract <json>` | 直读与派单同源的 JSON 契约（`base_commit` / `allowed_paths` / `readonly`），核查单 Git 仓三源 diff、全部 `untracked（未跟踪）` 文件与涉改路径 Symlink（符号链接）逃逸。 |
 | **2. 3 秒机械预检** | `factory/tools/pre_review_check.py` | 集成静态结构检查、`factory/rules/ast-grep/*.yml` 规则扫描（`warning` 提示 / `error` 阻断）以及 `dryer` 增量查重（`warning` 灰度观测）。 |
-| **3. 确定性代码变换** | `factory/tools/ctrim` | 基于 LibCST（具体语法树）的 Python 冗余注释精简，具备异常原子回滚与 `verify-ast` / `verify-contracts` 校验；禁止自动删除语义不确定的防御代码。 |
+| **3. 按需注释治理（可选）** | `factory/tools/ctrim` | 基于 Python 标准库 `ast`（抽象语法树）+ `tokenize` 的按需专项注释/docstring（文档字符串）治理工具（非通用必经门禁），具备异常原子回滚与 `verify-ast` / `verify-contracts` 校验；禁止自动删除语义不确定的防御代码。 |
 | **4. 业务仓权威门禁** | 业务仓自带门禁（如 `uv run python -m scripts.affected_tests verify`） | 校验 `HEAD` 匹配、工作树干净且受影响测试全部通过；合并前永不绕过。 |
 
 ### 按需组合式 Generator / Evaluator（生成器 / 评估器）验真闭环（默认绝不侵入日常轨道 A）
