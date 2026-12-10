@@ -17,7 +17,7 @@
 
 ## 二、事前护栏：`git_guard.py`（全局唯一真源 · `Fail-Closed`）
 
-- **唯一真源**：`~/ws/env/capabilities/scripts/hooks/git_guard.py`（严禁在业务仓或工厂目录保留重复副本，由 `doctor.py` 持续巡检防复发）。
+- **唯一真源**：`~/ws/env/capabilities/scripts/hooks/git_guard.py`（严禁在业务仓或工厂目录保留重复副本，由 `engine.py` 持续巡检防复发）。
 - **挂载方式**：统一挂入 Antigravity `hooks.json` 与 Claude Code `settings.json`，Codex 独立软链 `git-safety.rules`。
 - **`Fail-Closed（故障闭合）` 拦截能力**：
   - 拦截危险 Git 写操作（强制推送、破坏性重置等）与业务仓残留 `.ai/factory` 脑裂；
