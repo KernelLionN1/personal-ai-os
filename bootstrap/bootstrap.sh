@@ -216,7 +216,6 @@ run_workspace() {
     "$HOME/ws/env/projects"
     "$HOME/ws/env/logs"
     "$HOME/ws/env/sandbox"
-    "$HOME/ws/env/knowledge"
     "$HOME/ws/localStore"
     "$HOME/ws/project"
     "$HOME/ws/scratch"
