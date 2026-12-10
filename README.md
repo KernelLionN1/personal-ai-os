@@ -36,7 +36,8 @@ personal-ai-os/
 │   ├── 00-architecture-overview.md    # 00 · 三层全景、CLI/LLM 切分、物理分区与升级条件
 │   ├── 01-layer1-asset-block.md       # 01 · Layer 1 资产块（静态真源与确定性查询）
 │   ├── 02-layer2-execution-block.md   # 02 · Layer 2 执行块（原生宿主与确定性门禁）
-│   └── 03-layer3-compiled-dispatch.md # 03 · Layer 3 编译调度层与轻量演进闭环
+│   ├── 03-layer3-compiled-dispatch.md # 03 · Layer 3 编译调度层与轻量演进闭环
+│   └── 04-context-governance-and-audit.md # 04 · 上下文治理 SOP、体检脚本与 10 项核对清单
 ├── bootstrap/                         # 跨机声明式复刻脚手架（Homebrew + sops/age）
 │   ├── README.md                      # 新机初始化指南、三步复刻与 5 步验收门禁
 │   ├── Brewfile                       # 精简核心 CLI（命令行界面）与桌面 Cask 清单
@@ -49,7 +50,8 @@ personal-ai-os/
     ├── AGENTS.md.example              # ≤ 2 KB 全局薄路由入口模板
     ├── contract.coding.json           # 同源 9 键编码派单契约模板
     ├── contract.readonly.json         # 同源 9 键只读评审契约模板
-    └── ast-grep-rule.example.yml      # warning -> error 灰度规则示例
+    ├── ast-grep-rule.example.yml      # warning -> error 灰度规则示例
+    └── pre-commit.budget.example      # 基于 Git index 的规范预算 pre-commit 门禁模板
 ```
 
 ---
@@ -62,6 +64,7 @@ personal-ai-os/
 - [01 · Layer 1 资产块（静态真源与确定性查询）](docs/01-layer1-asset-block.md)
 - [02 · Layer 2 执行块（原生宿主与确定性门禁）](docs/02-layer2-execution-block.md)
 - [03 · Layer 3 编译调度层与轻量演进闭环](docs/03-layer3-compiled-dispatch.md)
+- [04 · 上下文治理与本地体检手册](docs/04-context-governance-and-audit.md)
 
 ### 2. 启用推送前脱敏防呆门禁
 ```bash

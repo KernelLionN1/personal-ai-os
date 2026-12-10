@@ -11,6 +11,8 @@
 
 - **原生宿主**：Codex、Claude Code、Cursor、Antigravity 各自独立承担微观代码理解、TDD（测试驱动开发）循环与上下文压缩；Harness（运行约束壳）**绝不接管**客户端内部推理循环。
 - **Orca 单通道编排**：作为唯一异构派单与多 Worktree（工作树）隔离宿主（同机与配对远程 `--on` 通用），不自建第二套无头 CLI（命令行界面）调度器。
+- **外部宿主原生 Skill 所有权隔离**：由宿主客户端（如 Orca）随版本自动维护的内置 Skill，通过 `ai-hub.yaml` 的 `external_managed_skills` 白名单声明外部所有权；`adapters.py` 共享 `is_external_managed_skill` 精确判断（`check_health` 先检损坏符号链接再豁免有效外部目录，`import_unmanaged_skills` 跳过白名单防误导入）。
+- **规范预算 `pre-commit` 门禁**：真源仓提交前通过基于 Git index（`git show :path` + `git ls-files --cached -z`）的 Hook 单源校验 `ai-hub.yaml` 字节预算与规则行数上限，详见 [04 · 上下文治理与本地体检手册](04-context-governance-and-audit.md) 与 [templates/pre-commit.budget.example](../templates/pre-commit.budget.example)。
 - **Cursor Hook（钩子）保护红线**：`aihub sync` 与本机脚本**严禁覆写 `~/.cursor/hooks.json`**，避免破坏 Orca 内置的 `cursor-hook.sh` 状态感知通道。
 
 ---
