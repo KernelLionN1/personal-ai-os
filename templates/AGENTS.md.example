@@ -3,8 +3,8 @@
 > 本文件作为常驻上下文入口，仅保留高层路由指针与硬红线；详细规范一律按需直读，严禁将长文档全量常驻注入上下文。
 
 - **能力真源与冷启动**：跨项目或查询本机资产全景时，先读 `~/ws/env/MANIFEST.md`，再按需调用 `ai-context --cwd "$PWD" --query "<task>" --json`；禁止全盘递归扫描磁盘。
-- **日常直跑 vs 编译调度**：常规单会话任务（~90%）直接原生执行；跨 Worktree（工作树）派单、独立只读评审或多票并行任务（~10%）统一使用同源 9 键 `contract.json` + `aihub brief --contract --inline-rules`（仅已同步且确认预加载原生角色的命名会话加 `--thin` 防模板重复注入，通用会话用默认完整包）编译派发，交卷必过 `scope_guard.py --contract`。
-- **代码改动与验真**：先写失败测试（TDD，测试驱动开发）再实现最小改动；交付前必须依次通过机械预检（`pre_review_check.py`）与目标仓库权威测试门禁，严禁跳过或用口头自述替代机器验证。
+- **动态双轨与参谋长编排**：常规单会话任务原生直跑；跨模块、多 Worktree 并行或独立只读评审由 `chief-of-staff` 定计划并动态分批派发 Subagent / Orca Worker，配合同源 9 键 `contract.json` + `aihub brief --contract <contract.json> --inline-rules` 编译派单，交卷必过 `scope_guard.py --contract <contract.json>` 与 `receipt_check.py`。
+- **代码改动与统一退出码**：先写失败测试（TDD，测试驱动开发）再实现最小改动；门禁退出码统一遵循 `exit_codes.json`（`0` 通过 / `1` 可修 / `2` 策略或配置阻断 / `10` 环境或外部副作用前置阻塞），交付前必过机械预检与目标仓权威测试。
 - **知识库写前门禁**：`~/ws/localStore/dailyStore/` 为人类主写区，严禁静默覆写已有文件；写入 `~/ws/localStore/llm_wiki/` 前必须执行 `aihub vault check-write --json` 并确认返回 `ok: true`。
-- **安全与隐私基线**：严禁输出或提交明文 API Key、Token、Cookie、私钥或硬编码个人用户路径（统一使用 `~` 或 `$HOME`）；本地仓级护栏不等同于 OS（操作系统）强隔离沙箱，严禁无人值守自动修改并合入主干。
+- **安全与外部副作用红线**：严禁输出或提交明文密钥、Token、私钥或硬编码个人用户路径（统一使用 `~` 或 `$HOME`）；本地仓级护栏不等同于 OS 强隔离沙箱，任何外部副作用永远走 HITL 人工裁决，严禁无人值守自动修改并合入主干。
 - **输出规范**：结论前置，严格区分已验证事实、源码/实测证据与未验证假设。

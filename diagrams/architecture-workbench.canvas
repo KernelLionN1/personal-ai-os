@@ -1,32 +1,42 @@
 {
   "nodes": [
     {
+      "id": "n_readme",
+      "type": "file",
+      "file": "README.md",
+      "x": 0,
+      "y": 0,
+      "width": 440,
+      "height": 300,
+      "color": "2"
+    },
+    {
       "id": "n_overview",
       "type": "file",
       "file": "docs/00-architecture-overview.md",
       "x": 0,
-      "y": 0,
-      "width": 460,
-      "height": 520,
+      "y": 380,
+      "width": 440,
+      "height": 340,
       "color": "5"
     },
     {
-      "id": "n_usage",
-      "type": "file",
-      "file": "README.md",
+      "id": "n_orca",
+      "type": "text",
+      "text": "## Orca 原生运行态 & 5 Agent 体系\n\n- **已退役固定流程状态机**：以 Orca 原生 Worktree 隔离与生命周期管理替代外部锁文件状态机。\n- **5 Agent 正交协同**：\n  1. `chief-of-staff`（参谋长 · 定计划/派批/禁改业务码）\n  2. `coder`（写路径 TDD 执行者）\n  3. `code-reviewer`（唯一研发只读评估基座）\n  4. `content-distiller`（多媒介知识沉淀）\n  5. `janitor`（后台低频只读打杂）\n- **安全红线**：本地仓门禁 ≠ OS 强隔离沙箱。",
       "x": 0,
-      "y": 620,
-      "width": 460,
-      "height": 540,
-      "color": "2"
+      "y": 800,
+      "width": 440,
+      "height": 320,
+      "color": "3"
     },
     {
       "id": "n_layer3",
       "type": "file",
-      "file": "docs/03-layer3-compiled-dispatch.md",
+      "file": "docs/03-layer3-chief-of-staff-and-orchestration.md",
       "x": 580,
       "y": 0,
-      "width": 480,
+      "width": 500,
       "height": 320,
       "color": "6"
     },
@@ -35,8 +45,8 @@
       "type": "file",
       "file": "docs/02-layer2-execution-block.md",
       "x": 580,
-      "y": 420,
-      "width": 480,
+      "y": 400,
+      "width": 500,
       "height": 320,
       "color": "5"
     },
@@ -45,30 +55,58 @@
       "type": "file",
       "file": "docs/01-layer1-asset-block.md",
       "x": 580,
-      "y": 840,
-      "width": 480,
+      "y": 800,
+      "width": 500,
       "height": 320,
       "color": "4"
     },
     {
-      "id": "n_excalidraw",
+      "id": "n_sidecar_doc",
       "type": "file",
-      "file": "diagrams/architecture.excalidraw.md",
-      "x": 1180,
+      "file": "docs/04-sidecar-governance-and-exit-codes.md",
+      "x": 1220,
       "y": 0,
-      "width": 640,
-      "height": 1160,
-      "color": "6"
+      "width": 520,
+      "height": 300,
+      "color": "1"
+    },
+    {
+      "id": "n_spi_flow",
+      "type": "text",
+      "text": "## 侧边治理 SPI 数据流（零外部依赖 · 可黑盒拔除）\n\n`FactEvent (governance.fact_event/v1)`\n  ↓ `DefaultVerifierAdapter`（只读消费 `exit_codes.json`）\n`NormalizedVerdict ∈ { PASS | FIXABLE | FATAL | PREFLIGHT }`\n  ↓ `RuleBasedOptimizer`\n`GovernanceAdvice (governance.advice/v1)`\n  → `PROCEED | ADVISE_RETRY | ESCALATE | PROPOSE_OPTIMIZATION`\n\n> 约束：`capabilities/scripts/` 严禁 `import governance`。",
+      "x": 1220,
+      "y": 380,
+      "width": 520,
+      "height": 300,
+      "color": "1"
+    },
+    {
+      "id": "n_breaker_flow",
+      "type": "text",
+      "text": "## 三道熔断器状态流 & 五层纠偏分流\n\n1. **熔断 1（外部副作用）**：`has_external_side_effect=True` → 永走 HITL `ESCALATE`\n2. **熔断 2（硬错误不可洗白）**：`FATAL / PREFLIGHT` 或同 `run_id` 历史硬熔断 → `ESCALATE`\n3. **熔断 3（防死循环）**：同签名连撞 ≥ 2 次，或当前仍失败且达到配置重试预算即熔断（硬上限 `MAX_RETRIES=3`）→ `ESCALATE`；前期重复 ≥ 2 次后 `PASS` → `PROPOSE_OPTIMIZATION`\n\n**五层纠偏**：`1. Codebase` → `2. Static Analysis` → `3. Rules` → `4. Skills` → `5. Style/Memory`\n**防脱节体检**：`python3 -m governance docs-check` · 单次独立 Git 提交可 `git revert`",
+      "x": 1220,
+      "y": 760,
+      "width": 520,
+      "height": 360,
+      "color": "1"
     }
   ],
   "edges": [
+    {
+      "id": "e_readme_overview",
+      "fromNode": "n_readme",
+      "fromSide": "bottom",
+      "toNode": "n_overview",
+      "toSide": "top",
+      "label": "全景导读与红线"
+    },
     {
       "id": "e_overview_l3",
       "fromNode": "n_overview",
       "fromSide": "right",
       "toNode": "n_layer3",
       "toSide": "left",
-      "label": "三层架构导览"
+      "label": "动态双轨入口"
     },
     {
       "id": "e_l3_l2",
@@ -76,7 +114,7 @@
       "fromSide": "bottom",
       "toNode": "n_layer2",
       "toSide": "top",
-      "label": "单向派发与同源契约验真"
+      "label": "参谋长分批派发 + 同源 9 键契约"
     },
     {
       "id": "e_l2_l1",
@@ -87,36 +125,52 @@
       "label": "确定性 CLI (--json) 单向消费 · 0 反向 import"
     },
     {
-      "id": "e_overview_usage",
-      "fromNode": "n_overview",
-      "fromSide": "bottom",
-      "toNode": "n_usage",
-      "toSide": "top",
-      "label": "快速上手与总览"
-    },
-    {
-      "id": "e_usage_l2",
-      "fromNode": "n_usage",
+      "id": "e_orca_l2",
+      "fromNode": "n_orca",
       "fromSide": "right",
       "toNode": "n_layer2",
       "toSide": "left",
-      "label": "90% 原生直跑与门禁收口"
+      "label": "Orca 原生运行态 & Worktree"
     },
     {
-      "id": "e_usage_l3",
-      "fromNode": "n_usage",
-      "fromSide": "right",
-      "toNode": "n_layer3",
-      "toSide": "left",
-      "label": "10% 编译调度与演进闭环"
+      "id": "e_orca_l3",
+      "fromNode": "n_orca",
+      "fromSide": "top",
+      "toNode": "n_overview",
+      "toSide": "bottom",
+      "label": "退役固定状态机"
     },
     {
-      "id": "e_l2_diagram",
+      "id": "e_l2_spi",
       "fromNode": "n_layer2",
       "fromSide": "right",
-      "toNode": "n_excalidraw",
+      "toNode": "n_spi_flow",
       "toSide": "left",
-      "label": "全景架构图"
+      "label": "单向输出 JSONL FactEvent"
+    },
+    {
+      "id": "e_l1_spi",
+      "fromNode": "n_layer1",
+      "fromSide": "right",
+      "toNode": "n_spi_flow",
+      "toSide": "left",
+      "label": "只读消费 exit_codes.json"
+    },
+    {
+      "id": "e_sidecar_spi",
+      "fromNode": "n_sidecar_doc",
+      "fromSide": "bottom",
+      "toNode": "n_spi_flow",
+      "toSide": "top",
+      "label": "Sidecar SPI 规范"
+    },
+    {
+      "id": "e_spi_breaker",
+      "fromNode": "n_spi_flow",
+      "fromSide": "bottom",
+      "toNode": "n_breaker_flow",
+      "toSide": "top",
+      "label": "NormalizedVerdict → 熔断与五层纠偏"
     }
   ]
 }

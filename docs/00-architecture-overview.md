@@ -1,125 +1,152 @@
 <!-- Read-only sanitized public export derived from the architecture baseline. -->
 
-# 00 · 三层全景与架构基线
+# 00 · 架构总览（三层轻量核心 + 独立侧边治理 + Orca 运行态）
 
-> **本册定位**：Personal AI OS 2.0 的架构总纲与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册与配套图表**不写死动态提交 SHA（安全散列算法）与 Skill（技能）总数**。
-> - 架构全景图：[三层轻量架构全景图](../diagrams/architecture.svg) · 快速上手入口：[README](../README.md)
+> **本册定位**：Personal AI OS 2.0 的架构总纲、边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册**不写死动态提交 SHA 与 Skill 总数**。
+> - 交互画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 快速上手入口：[README](../README.md)
 
 ---
 
-## 一、三层单向依赖全景
+## 一、三层核心单向依赖 + 独立侧边治理 SPI 边界
 
-![Personal AI OS 2.0 三层轻量架构全景图](../diagrams/architecture.svg)
+架构由**三层轻量核心**与**一个可随时黑盒拔除的独立侧边治理包（`governance/`）**构成：
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Layer 3 · 编译调度层（Compiled Dispatch Layer，纯逻辑组合协议，0 新子系统包）  │
-│  仅组合现役：aihub brief --contract --inline-rules [--thin] + Orca + ai-flow  │
-│              + scope_guard.py --contract                                     │
-│  ★ 日常常规任务（示意 ~90%）完全绕过本层，原生 Agent 直跑、零新增步骤          │
-│  ★ 跨边界/多票/探索固化（示意 ~10%）按需启用；单票手动触发，多票才启 ai-flow   │
+│ Layer 3 · 参谋长总控层（Chief-of-Staff & Dynamic Orchestration）              │
+│  chief-of-staff（Poteto 范式）：面向人类对齐意图、收敛计划、动态分批派发      │
+│  通过 Subagent / Orca Worker + Worktree 隔离推进；已退役固定流程状态机       │
 └───────────────────────────────────────┬──────────────────────────────────────┘
-                                        │  单向派发与契约验真（不接管微观推理）
+                                        │  单向契约派发与门禁验真（不接管微观推理）
                                         ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Layer 2 · 执行块（Execution Block，原生宿主 + 事后确定性门禁）                │
-│  Codex / Claude Code / Cursor / Antigravity · Orca · ai-flow (唯一多票状态)   │
-│  事前：git_guard.py（全局唯一真源，Fail-Closed）· 轨道 B 非阻塞 Stop 轻提醒   │
-│  事后：scope_guard / pre_review_check / verify_router + with_live_service     │
-│        + run_ub_diff + receipt_check（--expect-audit/--expect-live）+ 仓门禁  │
-│  只读观测：Go 单二进制 harness-console (127.0.0.1:8787，纯投影 + obsidian://) │
+│ Layer 2 · 执行与毫秒级无状态门禁（Execution & Stateless Gates）               │
+│  原生宿主（Codex / Claude Code / Cursor / Antigravity）+ Orca 原生运行态     │
+│  事前：git_guard.py（全局唯一真源，Fail-Closed）                             │
+│  事后：scope_guard / verify_router / receipt_check / with_live_service       │
+│  后台只读打杂：janitor_agent（低频定时整理） · 只读观测：harness-console     │
 └───────────────────────────────────────┬──────────────────────────────────────┘
                                         │  仅通过确定性 CLI (--json) 单向消费
                                         │  （AST 单测 test_layer_boundary 锁死 0 反向依赖）
                                         ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Layer 1 · 资产块（Asset Block，静态真源 + 0 执行态 + 确定性查询/写门禁）       │
-│  capabilities/{skills,agents,rules,mcp,scripts} · upstream/cli · localStore  │
-│  对外 CLI：aihub (sync/doctor/brief/vault/audit) · ai-context · mcp-call     │
+│ Layer 1 · 静态资产块（Static Asset Block · 0 执行态）                         │
+│  capabilities/{skills,rules,agents,mcp,scripts} · exit_codes.json（单一真源）│
+│  Three-Zone Vault（dailyStore / glossary / llm_wiki）                        │
+│  对外 CLI：aihub · ai-context · ai-memory · mcp-call · ai-html               │
+└───────────────────────────────────────┬──────────────────────────────────────┘
+                                        │
+        ════════════════════════════════╪═══════════════════════════════
+        侧边解耦边界（capabilities/scripts/ 严禁 import governance）
+        ════════════════════════════════╪═══════════════════════════════
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Sidecar · 独立侧边治理包（~/ws/env/governance/ · 纯标准库 · 只读默认）        │
+│  单向消费：Layer 2 JSONL 事实事件流 + Layer 1 exit_codes.json（只读）         │
+│  版本化 SPI：FactEvent → VerifierAdapter → NormalizedVerdict                 │
+│             → Optimizer（三道熔断器）→ GovernanceAdvice + 五层纠偏分流       │
+│  防脱节体检：python3 -m governance docs-check                                │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **核心本质**：**轻量 Harness（运行约束壳） = 静态资产确定性引用层 + 跨边界薄门禁**。不做重型 Agent（智能体）替代框架，不建后台常驻调度器或数据库，把微观代码推理 100% 留给原生编码端，只在外层做确定性装配与机器验真。
-- **分册导航**：[01 · Layer 1 资产块（静态真源与确定性查询）](01-layer1-asset-block.md) · [02 · Layer 2 执行块（原生宿主与确定性门禁）](02-layer2-execution-block.md) · [03 · Layer 3 编译调度层与轻量演进闭环](03-layer3-compiled-dispatch.md)。
+- **核心本质**：**轻量 Harness（运行约束壳） = 静态资产确定性引用层 + 毫秒级无状态薄门禁 + 可拔除侧边治理**。不做重型 Agent 替代框架，不建后台常驻调度守护进程或数据库。
+- **分册导航**：
+  - [01 · Layer 1 静态资产块](01-layer1-asset-block.md)
+  - [02 · Layer 2 执行宿主与毫秒级无状态门禁](02-layer2-execution-block.md)
+  - [03 · Layer 3 参谋长总控与动态分批编排](03-layer3-chief-of-staff-and-orchestration.md)
+  - [04 · 独立侧边治理包与统一退出码](04-sidecar-governance-and-exit-codes.md)
 
 ---
 
-## 二、「确定性 CLI 封装」vs「保留 LLM 语义判断」切分
+## 二、Orca 原生运行态与统一 `exit_codes.json`
+
+### 2.1 Orca 原生运行态（退役固定流程状态机）
+- 历史上的固定多票状态机带来了额外的锁文件维护、状态漂移与恢复仪式。随着 Orca 原生提供 Worktree 隔离、Worker 派发、状态观测与跨端协作，**编排运行态全面收敛至 Orca 原生能力 + `chief-of-staff` 动态分批派发**。
+- 业务进度与交付边界直接由 Git Worktree、同源 9 键 `contract.json` 与仓库内轻量文档承载，不再维护独立的外部状态机引擎。
+
+### 2.2 统一 `exit_codes.json` 单一真值源
+- 所有自研门禁脚本的退出码语义统一定义在 `~/ws/env/capabilities/scripts/exit_codes.json`（模板见 [templates/exit_codes.example.json](../templates/exit_codes.example.json)）：
+  - `0`（`PASS`）：通过放行；
+  - `1`（`FIXABLE`）：可修复失败（测试、烟测或回执门禁未过）；
+  - `2`（`FATAL`）：硬策略违规、写门禁拒绝、配置/参数错误或服务启动失败；
+  - `3`（`DEGRADED`）：子系统降级（如检索后端缺失，在治理层映射为非自动重试）；
+  - `4`（`FATAL`）：路由、配置或仓库前置条件错误（部分 CLI 如 `verify_router` 可通过 `cli_overrides` 声明为 `NEED_COMMIT` / `FIXABLE`）；
+  - `10`（`PREFLIGHT`）：环境、凭证、端口绑定或外部副作用前置阻塞（触发人工裁决）。
+- Layer 2 门禁按此约定退出，独立侧边 `governance/` 只读消费同一份 JSON（缺失时静默降级至内置映射），彻底消除退出码多处硬编码漂移。
+
+---
+
+## 三、动态比例双轨与「确定性 CLI vs LLM 语义判断」切分
+
+### 3.1 动态比例双轨（不写死僵化比例）
+任务按风险面、跨边界程度与并发需求**动态选择轨道**，而非套用固定百分比配额：
+
+| 执行轨道 | 触发特征 | 执行路径 | 仪式成本 |
+| --- | --- | --- | --- |
+| **轨道 A · 原生直跑** | 单会话、局部改动、日常修 Bug、快速问答与资料调研 | 直接在 Codex / Claude Code / Cursor / Antigravity 对话；依靠薄 `AGENTS.md`、按需 `ai-context --json` 与事前 `git_guard.py` | 零外部编译器、零契约 JSON、零中间状态文件 |
+| **轨道 B · 参谋长受控编排** | 跨模块/多文件协作、独立只读评审、高风险架构重构、多 Worktree 并行 | `chief-of-staff` 对齐计划 → 同源 9 键 `contract.json` + `aihub brief` → 动态分批派 Subagent / Orca Worker → 毫秒级无状态门禁链（`scope_guard` / `verify_router` / `receipt_check`）→ 按需交侧边 `governance/` 诊断 | 确定性命令可复现、每步有机器回执 |
+
+### 3.2 「确定性 CLI」vs「LLM 语义判断」切分
 
 | 能力域 | 归属机制 | 工程理由 |
 | --- | --- | --- |
-| 角色门禁、按需规则装配与冷启动上下文 | **100% CLI（命令行界面）确定性** | `aihub brief --inline-rules`（已预加载原生角色会话可显式加 `--thin` 防角色模板重复注入，详规则见 [03 册](03-layer3-compiled-dispatch.md)）与 `ai-context --json` 消除模型漏读规范与全盘递归扫描。 |
-| 代码依赖、静态规则与 AST（抽象语法树）变换 | **100% CLI 确定性** | 强制走 `facts_query.py`、`pre_review_check.py`（含 `ast-grep` 与 `dryer`）与业务仓 `affected_tests verify`；`ctrim`（基于 Python 标准库 `ast` + `tokenize`）作为按需专项注释/docstring（文档字符串）治理工具使用。 |
-| 交付越界、变更面路由与回执验真 | **100% CLI 确定性** | `scope_guard.py`、`verify_router.py`（四档分档与模型槽位解析）、`receipt_check.py --fail-on-block`（`NO_GO`/`CONDITIONAL_GO`/`FINDINGS` 统一阻断 + `--expect-audit`/`--expect-live` 受信报告附检）与 `aihub vault check-write` 机械裁决，不信模型自述。 |
-| 需求质疑、模块设计与 TDD（测试驱动开发） | **保留 LLM（大语言模型）语义判断** | 模糊意图消歧、模块边界设计与异常边界测试不可硬编码替代。 |
-| 开放式 Skill 选型与深层代码评审 | **CLI 窄化 + LLM 终判** | CLI 先收窄候选集或跑 3 秒机械预检，LLM 仅做最终语义裁决。 |
-
----
-
-## 三、锁死「永不突变重型」的 4 条硬红线与已砍除项
-
-### 3.1 4 条不可妥协的硬红线
-1. **日常直跑零拦截**：普通单会话任务必须保持原生 Agent 直跑，严禁强插必经外部 Planner（规划器）/ Compiler（编译器）转译层。
-2. **零新子系统包**：`capabilities/scripts/` 下禁止新建 `prompt_compiler/`、`digital_twin/`、`transport/`、`sandbox/` 等业务包、常驻守护进程或数据库；能用既有模块 `< 50` 行扩展或 1 个 `ast-grep` YAML（数据序列化格式）规则解决的，禁止新建顶层脚本。
-3. **Git 替代封存与算分**：除现役 `ai-flow` 状态与证据链外，严禁新增多层持久化哈希信封（`discovery/plan/proposal/approval.json`）、固定次数 `Shadow Mode（影子模式）` 遥测后台或主观打分器；没有真实重复痛点（`≥ 2` 次）与正反例，禁止新增模块或门禁。
-4. **安全边界诚实**：`scope_guard` / `git_guard` / `receipt_check` 是本地仓级防误操作与事后审计护栏，**不等同于 OS（操作系统）强隔离沙箱**——无法隔离仓外文件读写、凭证读取或外网请求；未过独立隔离验证前，严禁双机无人值守自动改业务仓或自动合入主干。
-
-### 3.2 已明确砍除的重型膨胀项（不再实施）
-- 不自建多模块大单体调度平台、`SQLite WAL + asyncio + launchd` 调度守护进程、A2A（智能体间协议）/ ACP 网络服务端或 `Lima + gVisor` 容器沙箱。
-- 不引入重型替代运行时（`OpenHands` / `SWE-agent` / `ruflo`）与 `OpenRewrite`；不做全量 Benchmark（基准测试）或全矩阵 Skill 消融实验。
-- 统一使用 `~/ws/env/projects/` 承载跨 Worktree（工作树）共享的项目静态资产与工厂工具。
+| 角色门禁、规则装配与冷启动上下文 | **100% CLI 确定性** | `aihub brief --inline-rules` 与 `ai-context --json` 消除模型漏读规范与全盘递归扫描。 |
+| 静态规则、越界核查、变更面路由与回执验真 | **100% CLI 确定性** | `scope_guard`、`verify_router`、`receipt_check`、`with_live_service` 与 `aihub vault check-write` 机械裁决，不信模型自述。 |
+| 失败归因、熔断与五层纠偏分流 | **100% CLI 确定性（侧边）** | `governance/` 基于 `FactEvent` 与 `exit_codes.json` 确定性判定 `PROCEED / ADVISE_RETRY / ESCALATE / PROPOSE_OPTIMIZATION`。 |
+| 需求质疑、模块边界设计与 Red→Green TDD | **保留 LLM 语义判断** | 模糊意图消歧、深模块抽象与异常边界设计不可硬编码替代。 |
+| 深层代码评审与反例猎手 | **CLI 窄化 + LLM 终判** | 3 秒机械预检先行收窄噪声，独立只读 `code-reviewer` 做语义与架构终判。 |
 
 ---
 
 ## 四、物理目录蓝图（分区 A–E）与跨仓防脑裂
 
-> 采用「**分区 A–E**」描述物理磁盘分区，与逻辑分层 `Layer 1–3` 严格解耦，避免编号混淆；遵循四条划分原则：**可复刻资产与瞬态产物分离、团队正式需求入业务 Git、重型原物料与纯文本笔记分离、敏感凭据独立隔离**。
+采用「**分区 A–E**」描述物理磁盘拓扑，与逻辑分层 `Layer 1–3 + Sidecar` 解耦，遵循四条原则：**可复刻资产与瞬态产物分离、团队正式需求入业务 Git、重型原物料与纯文本笔记分离、敏感凭据独立隔离**。
 
 ```text
 ~/ws/
-├── env/                                     # 【分区 A】Home Repo（$AI_WORKSPACE · 全部受控复刻）
-│   ├── capabilities/                        #   [Git A] Skills / Agents / Rules / MCP / Scripts / 单测
+├── env/                                       # 【分区 A】Home Repo（$AI_WORKSPACE · 全部受控复刻）
+│   ├── capabilities/                          #   [Git A] Layer 1 静态真源 + Layer 2 无状态门禁脚本 + 单测
 │   │   └── scripts/
-│   │       ├── 资产侧：aihub / aihub_core / context_loader / mcp-call / memory_review（AST 禁 import 执行侧）
-│   │       └── 执行侧：ai_flow / receipt_check / verify_router / with_live_service / run_ub_diff / hooks/{git_guard,track_b_stop_reminder}
-│   ├── projects/                            #   [Git D] 项目级共享资产唯一真源（不含大体积 archive）
-│   │   ├── _shared/                         #     跨项目冷启动导航与只读控制台源码（harness-console）
-│   │   └── <your-repo>/                     #     context / factory (facts_query, pre_review_check, ctrim, scope_guard) / summaries
-│   ├── upstream/cli/                        #   第三方源码 CLI（如 ub-mode），经 wrapper 暴露至 ~/.local/bin/
-│   ├── bootstrap/                           #   [Git C] Brewfile + bootstrap.sh + lock.json + secrets/*.enc.json
-│   ├── workspace.yaml                       #   本机模板渲染生成（无硬编码用户名）
-│   └── MANIFEST.md                          #   aihub manifest 原子生成（实时真源索引，不手改）
+│   │       ├── 资产侧：aihub / aihub_core / context_loader / mcp-call / memory_review / exit_codes.json
+│   │       └── 执行侧：hooks/git_guard / verify_router / receipt_check / with_live_service / janitor_agent
+│   ├── governance/                            #   [Git E] 独立侧边只读治理包（SPI / 熔断器 / docs-check）
+│   ├── projects/                              #   [Git D] 项目级共享资产唯一真源（跨 Worktree 共享）
+│   │   ├── _shared/                           #     跨项目导航与只读控制台源码（harness-console）
+│   │   └── <repo>/                            #     context / factory (scope_guard, pre_review_check, ctrim) / summaries
+│   ├── upstream/cli/                          #   第三方源码 CLI，经 wrapper 暴露至 ~/.local/bin/
+│   ├── bootstrap/                             #   [Git C] Brewfile + bootstrap.sh + lock.json + secrets/*.enc.json
+│   ├── workspace.yaml                         #   本机模板渲染生成（无硬编码用户名）
+│   └── MANIFEST.md                            #   aihub manifest 原子生成（实时真源索引，不手改）
 │
-├── project/<your-repo>/                     # 【分区 B】业务工程仓（团队协作真源）
-│   ├── docs/{requirements,specs,ai-context}/#   [入业务 Git] 正式需求、ADR（架构决策记录）与仓库红线
-│   └── .ai/{work,runs}/                     #   [业务仓 .gitignore] 在途工作包与运行证据（不跨机复刻）
+├── project/<repo>/                            # 【分区 B】业务工程仓（团队协作真源）
+│   ├── docs/{requirements,specs,ai-context}/  #   [入业务 Git] 正式需求、ADR 与仓库红线
+│   └── .ai/{work,runs}/                       #   [业务仓 .gitignore] 在途工作包与运行证据（不跨机复刻）
 │
-├── localStore/                              # 【分区 C1】知识大仓库（Obsidian Vault）
-│   ├── dailyStore/                          #   人类主写区（拆书/剪藏/工作流/精读，防 Agent 静默覆写）
-│   ├── glossary/                            #   跨项目轻量术语表
-│   └── llm_wiki/                            #   [Git B] Agent 主写、人类只读长期知识库（写前过 vault check-write）
-├── media/{books,videos,audio,papers}/       # 【分区 C2】重型原物料（PDF/视频/音频，不进 Vault 与 Git）
+├── localStore/                                # 【分区 C1】Three-Zone Vault（Obsidian 知识大仓库）
+│   ├── dailyStore/                            #   人类主写区（防 Agent 静默覆写）
+│   ├── glossary/                              #   人机共维护轻量术语表
+│   └── llm_wiki/                              #   [Git B] Agent 主写、人类只读长期知识库（写前过 vault check-write）
+├── media/{books,videos,audio,papers}/         # 【分区 C2】重型原物料（PDF/视频/音频，不进 Vault 与 Git）
 │
-├── scratch/{temp,explore,flows,handoff,logs}/ # 【分区 D1】全局瞬态与探索沙箱（随时可 rm -rf，含 hook_audit.jsonl）
-├── AI/orca/                                 # 【分区 D2】Orca 托管活跃 Worktree（工作树，用完即删，新机零复刻）
-└── secrets/{accounts,certs}/                # 【分区 E】本机高敏私有状态（0700/0600，绝不入普通 Git）
+├── scratch/{temp,explore,handoff,logs}/       # 【分区 D1】全局瞬态与探索沙箱（随时可 rm -rf，含 hook_audit.jsonl）
+├── AI/orca/                                   # 【分区 D2】Orca 托管活跃 Worktree（用完即删，新机零复刻）
+└── secrets/{accounts,certs}/                  # 【分区 E】本机高敏私有状态（0700/0600，绝不入普通 Git）
 ```
 
 ### 跨仓唯一性裁决（防脑裂）
 - **Factory 路径**：唯一裁决者为 `workspace_lib.resolve_project_factory_dir`；若业务仓残留旧 `.ai/factory`，直接报 `SPLIT_BRAIN_DETECTED` 非零退出。
-- **Git 防护 Hook（钩子）**：唯一真源为 `capabilities/scripts/hooks/git_guard.py`，严禁在业务仓或工厂目录保留重复副本。
+- **Git 防护 Hook**：唯一真源为 `capabilities/scripts/hooks/git_guard.py`，严禁在业务仓或工厂目录保留重复副本。
+- **侧边治理隔离**：AST 边界测试强制保证 `capabilities/scripts/` 零 `import governance`，确保侧边包可随时独立升级或移除。
 
 ---
 
-## 五、双机（主控机 + 常驻副机）vs 单机运行策略
+## 五、安全边界诚实声明
 
-- **双机模式（主控机 + 常驻副机跑长任务/非编码分身）**：
-  1. 将多仓远端切换至双机可达的私有 Git 远端，并启用 `sops + age` 密文同步；
-  2. 副机配置永不休眠 + Tailscale/SSH + `Orca --on`；
-  3. 非编码与拆书产物经 Obsidian Sync / Syncthing 单向投递至 `dailyStore/` 收件区或 `~/ws/scratch/flows/`，由主控机人工审阅归档；
-  4. **安全声明**：未通过独立隔离验证前，副机仅允许跑只读探索、拆书与离线体检，严禁无人值守改业务仓主干。
-- **单机模式**：
-  - 同一套架构 100% 通用：编码分身用 **Orca 独立 Worktree**，非编码落 **`~/ws/scratch/{flows,explore}/`**，长任务用 `ai-flow`（断点续跑）+ `caffeinate -i` 防休眠，并发上限压至 **1**。
+> **本地仓级门禁 ≠ OS（操作系统）强隔离沙箱**
+
+- `git_guard.py`、`scope_guard.py`、`receipt_check.py` 与侧边 `governance/` 属于**本地仓级防误操作、事后审计与只读熔断护栏**，其机械约束范围限于单仓库 Git 工作树、涉改符号链接与受管子进程。
+- 上述工具**无法隔离**仓外任意路径读写、本机环境变量/敏感凭证读取或外网访问请求。
+- 在具备并验证独立 OS / VM（虚拟机）强隔离前，**严禁无人值守自动修改业务仓或自动合入主干**；任何涉及外部副作用（发消息、写远端、改线上配置、跨仓推送）的操作永远走 HITL 人工裁决。
 
 ---
 
@@ -127,8 +154,7 @@
 
 | 被延后 / 砍除的增强项 | 明确升级触发条件（缺证据一律不动） |
 | --- | --- |
-| **独立物理拆仓 `~/ws/env/harness/`** | 执行侧出现第 2 个独立仓库消费者，或发布节奏与 `capabilities` 产生实际冲突。 |
-| **Runtime（运行时）队列 / SQLite / 守护进程** | 连续 2 周出现多任务并发恢复或队列争抢，手工 SSH + `ai-flow` 文件锁无法支撑。 |
-| **OS 强隔离沙箱（`Lima` + `gVisor`）** | 需无人值守执行陌生外部仓库/不可信脚本，或实测出现原生沙箱越权逃逸。 |
+| **常驻后台调度守护进程 / SQLite 队列** | Orca 原生 Worktree 与参谋长动态分批连续 2 周出现无法靠人工确认解决的并发争抢。 |
+| **OS 强隔离沙箱（`Lima` + `gVisor` / VM）** | 需无人值守执行陌生外部仓库/不可信脚本，或实测出现原生宿主沙箱越权逃逸。 |
 | **A2A 网络桥接或外部调度 API** | 出现 Orca 与本地 CLI 均无法满足的独立外部消费者需要调用本机能力。 |
-| **通用 `Recipe Registry` / Skill 消融实验** | 真实落地第 2–3 个共享脚手架的 AST/CST 配方；或拟删高频争议 Skill 仅靠体检无法裁决。 |
+| **侧边 `governance/` 接入 LLM Optimizer** | 规则版三道熔断器与五层纠偏分流无法覆盖高频复杂故障，且已有完整脱敏回放集验证收益。 |

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "codes": [
+    {
+      "code": 0,
+      "name": "OK",
+      "category": "PASS",
+      "default_action": "proceed",
+      "description": "Command or gate completed successfully."
+    },
+    {
+      "code": 1,
+      "name": "RETRYABLE_ERROR",
+      "category": "FIXABLE",
+      "default_action": "fix_and_retry",
+      "description": "Verification, smoke check, or receipt gate failed with a fixable issue."
+    },
+    {
+      "code": 2,
+      "name": "BLOCKED_OR_POLICY_VIOLATION",
+      "category": "FATAL",
+      "default_action": "block_and_escalate",
+      "description": "Hard policy violation, denied write, invalid CLI/config, or server startup failure."
+    },
+    {
+      "code": 3,
+      "name": "DEGRADED_OR_INPUT_ERROR",
+      "category": "DEGRADED",
+      "default_action": "warn_and_fallback",
+      "description": "Subsystem degraded (e.g. missing/failed search backend); governance normalizes this to PREFLIGHT."
+    },
+    {
+      "code": 4,
+      "name": "CONFIG_OR_ROUTE_ERROR",
+      "category": "FATAL",
+      "default_action": "fix_config_or_route",
+      "description": "Routing, configuration, or repository precondition error."
+    },
+    {
+      "code": 10,
+      "name": "PREFLIGHT_ENV_BLOCKED",
+      "category": "PREFLIGHT",
+      "default_action": "request_env_or_approval",
+      "description": "Preflight environment or approval blocker (missing env/TCP, sandbox bind denial, or external side effect)."
+    }
+  ],
+  "cli_overrides": {
+    "receipt_check": {
+      "1": {
+        "name": "RECEIPT_GATE_FAILED",
+        "category": "FIXABLE",
+        "default_action": "fix_receipt_and_retry",
+        "description": "Receipt format or evidence gate failed."
+      },
+      "2": {
+        "name": "MERGE_BLOCKED_OR_INVALID_ARGS",
+        "category": "FIXABLE",
+        "default_action": "resolve_review_findings_or_fix_args",
+        "description": "Merge blocked on NO_GO/CONDITIONAL_GO or invalid role flags; normalized to FIXABLE for revision."
+      }
+    },
+    "verify_router": {
+      "2": {
+        "name": "VERIFY_ROUTER_ERROR",
+        "category": "FATAL",
+        "default_action": "fix_routes_or_git_refs",
+        "description": "Corrupt routes JSON, git diff/ref error, or model-slot resolution failure."
+      },
+      "4": {
+        "name": "NEED_COMMIT",
+        "category": "FIXABLE",
+        "default_action": "commit_working_tree_and_retry",
+        "description": "Working tree is dirty while --require-clean is set; commit changes before routing."
+      }
+    },
+    "with_live_service": {
+      "1": {
+        "name": "LIVE_SMOKE_FAIL",
+        "category": "FIXABLE",
+        "default_action": "inspect_logs_fix_and_retry",
+        "description": "Smoke verification failed, timed out, or cleanup/drift failed."
+      },
+      "2": {
+        "name": "LIVE_SERVER_OR_CONFIG_FAIL",
+        "category": "FATAL",
+        "default_action": "fix_server_startup_or_config",
+        "description": "Managed server failed to start, readiness probe timed out, or invalid configuration."
+      },
+      "10": {
+        "name": "LIVE_PREFLIGHT_BLOCKED",
+        "category": "PREFLIGHT",
+        "default_action": "emit_live_verify_request",
+        "description": "Preflight blocked (missing env/TCP dependency, sandbox bind denial, or external side effect)."
+      }
+    },
+    "aihub_vault": {
+      "2": {
+        "name": "VAULT_DENIED_OR_INVALID_INPUT",
+        "category": "FATAL",
+        "default_action": "block_write_or_fix_input",
+        "description": "Fail-closed vault write denial (outside vault, protected file, duplicate/corrupt wiki meta)."
+      },
+      "3": {
+        "name": "VAULT_SEARCH_DEGRADED",
+        "category": "DEGRADED",
+        "default_action": "warn_and_continue_degraded",
+        "description": "Underlying vault search backend missing or exited non-zero."
+      }
+    }
+  }
+}
