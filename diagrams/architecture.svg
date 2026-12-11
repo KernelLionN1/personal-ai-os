@@ -1,0 +1,412 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Personal AI OS · Three-Layer Core + Sidecar Governance</title>
+  <desc id="arch-desc">Widescreen architecture diagram of Personal AI OS 2.0 showing the three-layer lightweight core (Layer 3 chief-of-staff, Layer 2 execution &amp; stateless gates with Orca runtime, Layer 1 static asset block) and the independent zero-intrusion sidecar governance package connected via one-way read-only FactEvent JSONL streams.</desc>
+
+  <defs>
+    <!-- Canvas background gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="55%" stop-color="#111722"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+
+    <!-- Subtle grid pattern -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#30363d" opacity="0.45"/>
+    </pattern>
+
+    <!-- Card gradients -->
+    <linearGradient id="l3-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#17153b"/>
+    </linearGradient>
+    <linearGradient id="l2-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#053b2e"/>
+    </linearGradient>
+    <linearGradient id="l1-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#331404"/>
+    </linearGradient>
+    <linearGradient id="sidecar-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161229"/>
+      <stop offset="100%" stop-color="#110e1f"/>
+    </linearGradient>
+    <linearGradient id="sidecar-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <!-- One-way arrow gradients -->
+    <linearGradient id="flow-l2-sidecar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="flow-l1-sidecar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+
+    <!-- Arrowhead markers -->
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrow-sidecar-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c084fc"/>
+    </marker>
+
+    <!-- Subtle clip for rounded canvas -->
+    <clipPath id="canvas-clip">
+      <rect x="1" y="1" width="1278" height="698" rx="18"/>
+    </clipPath>
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Base Canvas -->
+  <g clip-path="url(#canvas-clip)">
+    <rect x="1" y="1" width="1278" height="698" rx="18" fill="url(#bg-grad)"/>
+    <rect x="1" y="1" width="1278" height="698" fill="url(#dot-grid)"/>
+    <!-- Subtle ambient accents -->
+    <ellipse cx="220" cy="120" rx="280" ry="120" fill="#6366f1" opacity="0.06"/>
+    <ellipse cx="320" cy="400" rx="300" ry="130" fill="#10b981" opacity="0.05"/>
+    <ellipse cx="1050" cy="360" rx="260" ry="220" fill="#8b5cf6" opacity="0.07"/>
+  </g>
+  <rect x="1" y="1" width="1278" height="698" rx="18" fill="none" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- ==================== HEADER ==================== -->
+  <g id="header">
+    <rect x="28" y="25" width="5" height="42" rx="2.5" fill="#818cf8"/>
+    <text x="44" y="45" class="sans" font-size="21" font-weight="700" fill="#f0f6fc" letter-spacing="0.2">
+      Personal AI OS · Three-Layer Core + Sidecar Governance
+    </text>
+    <text x="44" y="67" class="sans" font-size="12.5" fill="#8b949e">
+      严格单向依赖 · 核心零反向污染 · 确定性毫秒级门禁 · 独立侧边治理可随时黑盒拔除
+    </text>
+
+    <!-- Header status pills -->
+    <rect x="920" y="29" width="154" height="28" rx="14" fill="#1e1b4b" stroke="#6366f1" stroke-width="1"/>
+    <circle cx="936" cy="43" r="3.5" fill="#818cf8"/>
+    <text x="947" y="47" class="mono" font-size="11.5" font-weight="600" fill="#c7d2fe">Blueprint v2.0</text>
+
+    <rect x="1086" y="29" width="166" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+    <circle cx="1102" cy="43" r="3.5" fill="#34d399"/>
+    <text x="1113" y="47" class="mono" font-size="11.5" font-weight="600" fill="#a7f3d0">Zero Heavy Runtime</text>
+
+    <line x1="28" y1="84" x2="1252" y2="84" stroke="#21262d" stroke-width="1"/>
+  </g>
+
+  <!-- ==================== LEFT/CENTER: THREE-LAYER CORE ==================== -->
+  <g id="three-layer-core">
+    <!-- Outer Core Frame -->
+    <rect x="28" y="96" width="740" height="540" rx="14" fill="#0e131b" fill-opacity="0.88" stroke="#30363d" stroke-width="1.2"/>
+    <text x="46" y="119" class="sans" font-size="13" font-weight="700" fill="#e6edf3">
+      三层轻量核心 · Three-Layer Core
+    </text>
+    <text x="750" y="119" class="mono" font-size="11" fill="#7d8590" text-anchor="end">
+      严格单向依赖 · 0 反向 import
+    </text>
+
+    <!-- ===== LAYER 3: 参谋长总控层 ===== -->
+    <g id="layer-3">
+      <rect x="44" y="132" width="708" height="128" rx="11" fill="url(#l3-grad)" stroke="#818cf8" stroke-width="1.5"/>
+
+      <!-- Layer 3 Header Row -->
+      <rect x="60" y="146" width="72" height="22" rx="6" fill="#312e81" stroke="#818cf8" stroke-width="0.9"/>
+      <text x="96" y="161" class="mono" font-size="11" font-weight="700" fill="#e0e7ff" text-anchor="middle">LAYER 3</text>
+
+      <text x="144" y="162" class="sans" font-size="15" font-weight="700" fill="#f8fafc">
+        参谋长总控层 · Orchestration
+      </text>
+
+      <rect x="598" y="146" width="138" height="22" rx="11" fill="#312e81" fill-opacity="0.85" stroke="#6366f1" stroke-width="0.8"/>
+      <text x="667" y="161" class="sans" font-size="11" font-weight="600" fill="#c7d2fe" text-anchor="middle">退役固定流程状态机</text>
+
+      <!-- Layer 3 Description -->
+      <text x="60" y="191" class="sans" font-size="12.5" fill="#e0e7ff">
+        <tspan class="mono" font-weight="700" fill="#a5b4fc">chief-of-staff</tspan>（Poteto 范式）· 面向人类对齐意图与定计划 · 动态分批派发 Subagent / Orca Worker
+      </text>
+
+      <!-- Layer 3 Feature Pills -->
+      <rect x="60" y="210" width="144" height="28" rx="7" fill="#0f102b" stroke="#6366f1" stroke-width="0.9"/>
+      <text x="132" y="228" class="mono" font-size="11.5" fill="#c7d2fe" text-anchor="middle">9 键 contract.json</text>
+
+      <rect x="214" y="210" width="128" height="28" rx="7" fill="#0f102b" stroke="#6366f1" stroke-width="0.9"/>
+      <text x="278" y="228" class="sans" font-size="11.5" fill="#c7d2fe" text-anchor="middle">Worktree 隔离并行</text>
+
+      <rect x="352" y="210" width="150" height="28" rx="7" fill="#0f102b" stroke="#6366f1" stroke-width="0.9"/>
+      <text x="427" y="228" class="sans" font-size="11.5" fill="#c7d2fe" text-anchor="middle">严禁直接修改业务源码</text>
+
+      <rect x="512" y="210" width="224" height="28" rx="7" fill="#0f102b" stroke="#6366f1" stroke-width="0.9"/>
+      <text x="624" y="228" class="sans" font-size="11.5" fill="#c7d2fe" text-anchor="middle">动态双轨 · 常规任务原生直跑零拦截</text>
+    </g>
+
+    <!-- Connector L3 -> L2 -->
+    <g id="arrow-l3-l2">
+      <line x1="150" y1="260" x2="150" y2="291" stroke="#818cf8" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+      <rect x="166" y="266" width="262" height="21" rx="6" fill="#17192e" stroke="#4f46e5" stroke-width="0.8"/>
+      <text x="297" y="280" class="sans" font-size="11" fill="#c7d2fe" text-anchor="middle">契约派发 + 动态分批（单向向下调度）</text>
+    </g>
+
+    <!-- ===== LAYER 2: 执行与毫秒级门禁层 ===== -->
+    <g id="layer-2">
+      <rect x="44" y="294" width="708" height="152" rx="11" fill="url(#l2-grad)" stroke="#34d399" stroke-width="1.5"/>
+
+      <!-- Layer 2 Header Row -->
+      <rect x="60" y="308" width="72" height="22" rx="6" fill="#065f46" stroke="#34d399" stroke-width="0.9"/>
+      <text x="96" y="323" class="mono" font-size="11" font-weight="700" fill="#d1fae5" text-anchor="middle">LAYER 2</text>
+
+      <text x="144" y="324" class="sans" font-size="15" font-weight="700" fill="#f8fafc">
+        执行与毫秒级门禁层 · Execution &amp; Stateless Gates
+      </text>
+
+      <rect x="572" y="308" width="164" height="22" rx="11" fill="#065f46" stroke="#10b981" stroke-width="0.8"/>
+      <text x="654" y="323" class="mono" font-size="11" font-weight="600" fill="#a7f3d0" text-anchor="middle">只读观测 harness-console</text>
+
+      <!-- Layer 2 Description -->
+      <text x="60" y="352" class="sans" font-size="12" fill="#d1fae5">
+        四大原生宿主（Codex / Claude Code / Cursor / Antigravity）+ <tspan font-weight="700" fill="#6ee7b7">Orca 原生运行态</tspan>（Worktree / Task DAG）
+      </text>
+
+      <!-- Layer 2 Gate Pills Row -->
+      <rect x="60" y="366" width="90" height="26" rx="6" fill="#022c22" stroke="#10b981" stroke-width="0.9"/>
+      <text x="105" y="383" class="mono" font-size="11" fill="#6ee7b7" text-anchor="middle">git_guard</text>
+
+      <rect x="158" y="366" width="106" height="26" rx="6" fill="#022c22" stroke="#10b981" stroke-width="0.9"/>
+      <text x="211" y="383" class="mono" font-size="11" fill="#6ee7b7" text-anchor="middle">scope_guard</text>
+
+      <rect x="272" y="366" width="118" height="26" rx="6" fill="#022c22" stroke="#10b981" stroke-width="0.9"/>
+      <text x="331" y="383" class="mono" font-size="11" fill="#6ee7b7" text-anchor="middle">verify_router</text>
+
+      <rect x="398" y="366" width="118" height="26" rx="6" fill="#022c22" stroke="#10b981" stroke-width="0.9"/>
+      <text x="457" y="383" class="mono" font-size="11" fill="#6ee7b7" text-anchor="middle">receipt_check</text>
+
+      <rect x="524" y="366" width="144" height="26" rx="6" fill="#022c22" stroke="#10b981" stroke-width="0.9"/>
+      <text x="596" y="383" class="mono" font-size="11" fill="#6ee7b7" text-anchor="middle">with_live_service</text>
+
+      <rect x="676" y="366" width="60" height="26" rx="6" fill="#047857" stroke="#34d399" stroke-width="0.9"/>
+      <text x="706" y="383" class="sans" font-size="10.5" font-weight="600" fill="#ecfdf5" text-anchor="middle">毫秒级</text>
+
+      <!-- Layer 2 Execution Agents Row -->
+      <rect x="60" y="402" width="166" height="28" rx="7" fill="#022c22" fill-opacity="0.8" stroke="#059669" stroke-width="0.8"/>
+      <text x="143" y="420" class="sans" font-size="11.5" fill="#a7f3d0" text-anchor="middle">
+        <tspan class="mono" font-weight="600">coder</tspan>（写路径 TDD）
+      </text>
+
+      <rect x="236" y="402" width="234" height="28" rx="7" fill="#022c22" fill-opacity="0.8" stroke="#059669" stroke-width="0.8"/>
+      <text x="353" y="420" class="sans" font-size="11.5" fill="#a7f3d0" text-anchor="middle">
+        <tspan class="mono" font-weight="600">code-reviewer</tspan>（唯一只读评估基座）
+      </text>
+
+      <rect x="480" y="402" width="256" height="28" rx="7" fill="#022c22" fill-opacity="0.8" stroke="#059669" stroke-width="0.8"/>
+      <text x="608" y="420" class="sans" font-size="11.5" fill="#a7f3d0" text-anchor="middle">
+        <tspan class="mono" font-weight="600">janitor_agent</tspan>（低频定时只读打杂）
+      </text>
+    </g>
+
+    <!-- Connector L2 -> L1 + AST Boundary Guard -->
+    <g id="arrow-l2-l1">
+      <line x1="150" y1="446" x2="150" y2="481" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+      <rect x="166" y="453" width="218" height="22" rx="6" fill="#092920" stroke="#059669" stroke-width="0.8"/>
+      <text x="275" y="468" class="sans" font-size="11" fill="#a7f3d0" text-anchor="middle">确定性 CLI (--json) 单向消费</text>
+
+      <!-- AST Guard Protection Line & Badge -->
+      <line x1="394" y1="464" x2="438" y2="464" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <rect x="438" y="452" width="314" height="24" rx="12" fill="#2d1906" stroke="#f59e0b" stroke-width="1.1"/>
+      <text x="595" y="468" class="mono" font-size="11" font-weight="600" fill="#fde68a" text-anchor="middle">
+        AST 零反向 import（test_layer_boundary）
+      </text>
+    </g>
+
+    <!-- ===== LAYER 1: 静态资产块 ===== -->
+    <g id="layer-1">
+      <rect x="44" y="484" width="708" height="136" rx="11" fill="url(#l1-grad)" stroke="#fbbf24" stroke-width="1.5"/>
+
+      <!-- Layer 1 Header Row -->
+      <rect x="60" y="498" width="72" height="22" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="0.9"/>
+      <text x="96" y="513" class="mono" font-size="11" font-weight="700" fill="#fef3c7" text-anchor="middle">LAYER 1</text>
+
+      <text x="144" y="514" class="sans" font-size="15" font-weight="700" fill="#f8fafc">
+        静态资产块 · Static Asset Block
+      </text>
+
+      <rect x="646" y="498" width="90" height="22" rx="11" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+      <text x="691" y="513" class="sans" font-size="11" font-weight="600" fill="#fde68a" text-anchor="middle">0 执行态</text>
+
+      <!-- Layer 1 Description -->
+      <text x="60" y="542" class="sans" font-size="12" fill="#fef3c7">
+        <tspan class="mono" font-weight="600" fill="#fcd34d">capabilities/{skills,agents,rules,mcp,scripts}</tspan> · <tspan class="mono" font-weight="700" fill="#fbbf24">exit_codes.json</tspan> 单一真值源
+      </text>
+
+      <!-- Layer 1 Asset Pills -->
+      <rect x="60" y="556" width="352" height="26" rx="6" fill="#271002" stroke="#d97706" stroke-width="0.9"/>
+      <text x="236" y="573" class="sans" font-size="11.5" fill="#fde68a" text-anchor="middle">
+        Three-Zone Vault（<tspan class="mono">dailyStore / glossary / llm_wiki</tspan>）
+      </text>
+
+      <rect x="422" y="556" width="154" height="26" rx="6" fill="#271002" stroke="#d97706" stroke-width="0.9"/>
+      <text x="499" y="573" class="sans" font-size="11.5" fill="#fde68a" text-anchor="middle">5 Agent 角色体系</text>
+
+      <rect x="586" y="556" width="150" height="26" rx="6" fill="#271002" stroke="#d97706" stroke-width="0.9"/>
+      <text x="661" y="573" class="sans" font-size="11.5" fill="#fde68a" text-anchor="middle">6 自研 CLI（--json）</text>
+
+      <!-- Layer 1 CLI footer -->
+      <text x="60" y="604" class="mono" font-size="11" fill="#f59e0b">
+        CLI: aihub · ai-context · ai-memory · mcp-call · ai-html · harness-console
+      </text>
+    </g>
+  </g>
+
+  <!-- ==================== MIDDLE ONE-WAY CONNECTOR CHANNEL ==================== -->
+  <g id="one-way-channel">
+    <!-- Arrow 1: L2 -> Sidecar (FactEvent JSONL) -->
+    <rect x="772" y="330" width="56" height="20" rx="5" fill="#0d2621" stroke="#34d399" stroke-width="0.9"/>
+    <text x="800" y="344" class="mono" font-size="10" font-weight="600" fill="#6ee7b7" text-anchor="middle">JSONL</text>
+    <line x1="768" y1="360" x2="829" y2="360" stroke="url(#flow-l2-sidecar)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrow-violet)"/>
+
+    <!-- Center One-Way Guard Badge -->
+    <rect x="771" y="422" width="58" height="44" rx="8" fill="#1b1433" stroke="#8b5cf6" stroke-width="1"/>
+    <text x="800" y="440" class="sans" font-size="10.5" font-weight="700" fill="#ddd6fe" text-anchor="middle">单向 →</text>
+    <text x="800" y="456" class="sans" font-size="10" fill="#a78bfa" text-anchor="middle">0 反向</text>
+
+    <!-- Arrow 2: L1 -> Sidecar (exit_codes.json read-only) -->
+    <rect x="772" y="514" width="56" height="20" rx="5" fill="#2b1804" stroke="#fbbf24" stroke-width="0.9"/>
+    <text x="800" y="528" class="sans" font-size="10" font-weight="600" fill="#fde68a" text-anchor="middle">只读</text>
+    <line x1="768" y1="544" x2="829" y2="544" stroke="url(#flow-l1-sidecar)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrow-violet)"/>
+  </g>
+
+  <!-- ==================== RIGHT: SIDECAR GOVERNANCE ==================== -->
+  <g id="sidecar-governance">
+    <!-- Dashed Outer Sidecar Frame -->
+    <rect x="832" y="96" width="420" height="540" rx="14" fill="url(#sidecar-bg)" stroke="url(#sidecar-border)" stroke-width="1.8" stroke-dasharray="7 4"/>
+
+    <!-- Sidecar Header -->
+    <text x="848" y="121" class="sans" font-size="14" font-weight="700" fill="#f3e8ff">
+      <tspan class="mono" fill="#c4b5fd">governance/</tspan> 侧边五层治理包
+    </text>
+    <rect x="1114" y="105" width="122" height="22" rx="11" fill="#2e1065" stroke="#fbbf24" stroke-width="0.9"/>
+    <text x="1175" y="120" class="sans" font-size="10.5" font-weight="600" fill="#fde68a" text-anchor="middle">侧边外挂 · 独立仓</text>
+
+    <text x="848" y="142" class="mono" font-size="11" fill="#a5b4fc">
+      ~/ws/env/governance/ · 独立 Git 仓 · 零侵入
+    </text>
+
+    <!-- Card 1: Verifier Adapter -->
+    <g id="gov-card-1">
+      <rect x="848" y="156" width="388" height="102" rx="10" fill="#1c1635" stroke="#8b5cf6" stroke-width="1.2"/>
+      <rect x="862" y="169" width="22" height="20" rx="5" fill="#5b21b6"/>
+      <text x="873" y="183" class="mono" font-size="11.5" font-weight="700" fill="#f5f3ff" text-anchor="middle">1</text>
+      <text x="893" y="184" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">Verifier Adapter</text>
+      <rect x="1152" y="169" width="70" height="20" rx="10" fill="#2e1065" stroke="#8b5cf6" stroke-width="0.8"/>
+      <text x="1187" y="183" class="mono" font-size="10" fill="#ddd6fe" text-anchor="middle">版本化 SPI</text>
+
+      <text x="862" y="210" class="sans" font-size="12" fill="#e2e8f0">
+        消费 <tspan class="mono" fill="#fcd34d">exit_codes.json</tspan>，归一化 4 类裁决：
+      </text>
+
+      <!-- 4 Normalized Verdict Badges -->
+      <rect x="862" y="222" width="74" height="24" rx="5" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
+      <text x="899" y="238" class="mono" font-size="10.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">PASS</text>
+
+      <rect x="944" y="222" width="84" height="24" rx="5" fill="#451a03" stroke="#fbbf24" stroke-width="0.9"/>
+      <text x="986" y="238" class="mono" font-size="10.5" font-weight="700" fill="#fde68a" text-anchor="middle">FIXABLE</text>
+
+      <rect x="1036" y="222" width="78" height="24" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="0.9"/>
+      <text x="1075" y="238" class="mono" font-size="10.5" font-weight="700" fill="#fca5a5" text-anchor="middle">FATAL</text>
+
+      <rect x="1122" y="222" width="100" height="24" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="0.9"/>
+      <text x="1172" y="238" class="mono" font-size="10.5" font-weight="700" fill="#bae6fd" text-anchor="middle">PREFLIGHT</text>
+    </g>
+
+    <!-- Down Arrow 1 -> 2 -->
+    <line x1="1042" y1="258" x2="1042" y2="273" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arrow-sidecar-down)"/>
+
+    <!-- Card 2: 三道熔断器 -->
+    <g id="gov-card-2">
+      <rect x="848" y="276" width="388" height="120" rx="10" fill="#21142d" stroke="#d946ef" stroke-width="1.2"/>
+      <rect x="862" y="289" width="22" height="20" rx="5" fill="#86198f"/>
+      <text x="873" y="303" class="mono" font-size="11.5" font-weight="700" fill="#fdf4ff" text-anchor="middle">2</text>
+      <text x="893" y="304" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">三道确定性熔断器</text>
+      <rect x="1136" y="289" width="86" height="20" rx="10" fill="#450a0a" stroke="#f87171" stroke-width="0.9"/>
+      <text x="1179" y="303" class="mono" font-size="10" font-weight="700" fill="#fca5a5" text-anchor="middle">→ ESCALATE</text>
+
+      <text x="862" y="331" class="sans" font-size="11.5" fill="#f3e8ff">
+        ① 硬熔断 / 外部副作用前置 → 立即 <tspan class="mono" font-weight="700" fill="#fca5a5">ESCALATE</tspan>
+      </text>
+      <text x="862" y="355" class="sans" font-size="11.5" fill="#f3e8ff">
+        ② 连撞同签名 ≥ 2 次 或 达预算上限 3 → <tspan class="mono" font-weight="700" fill="#fca5a5">ESCALATE</tspan>
+      </text>
+      <text x="862" y="379" class="sans" font-size="11.5" fill="#d8b4fe">
+        ③ 熔断即止，阻断无界重试循环与静默越权
+      </text>
+    </g>
+
+    <!-- Down Arrow 2 -> 3 -->
+    <line x1="1042" y1="396" x2="1042" y2="411" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arrow-sidecar-down)"/>
+
+    <!-- Card 3: 五层纠偏分流 + docs-check -->
+    <g id="gov-card-3">
+      <rect x="848" y="414" width="388" height="118" rx="10" fill="#1c1635" stroke="#fbbf24" stroke-width="1.2"/>
+      <rect x="862" y="427" width="22" height="20" rx="5" fill="#92400e"/>
+      <text x="873" y="441" class="mono" font-size="11.5" font-weight="700" fill="#fef3c7" text-anchor="middle">3</text>
+      <text x="893" y="442" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">五层纠偏分流 + docs-check</text>
+
+      <rect x="862" y="456" width="360" height="26" rx="6" fill="#120e24" stroke="#78350f" stroke-width="0.9"/>
+      <text x="1042" y="473" class="mono" font-size="11" font-weight="600" fill="#fde68a" text-anchor="middle">
+        Codebase → Static → Rules → Skills → Style
+      </text>
+
+      <text x="862" y="502" class="sans" font-size="11.5" fill="#e2e8f0">
+        <tspan class="mono" fill="#c4b5fd">docs-check</tspan>：周更核心文档存在性与新鲜度自检
+      </text>
+      <text x="862" y="522" class="sans" font-size="11" fill="#94a3b8">
+        输出只读 GovernanceAdvice · 仅建议不自动改业务仓
+      </text>
+    </g>
+
+    <!-- Bottom Redline Badges -->
+    <g id="sidecar-redlines">
+      <text x="848" y="553" class="mono" font-size="10" font-weight="700" fill="#f87171" letter-spacing="0.8">
+        HARD GUARDRAILS · 红线契约
+      </text>
+
+      <rect x="848" y="563" width="190" height="26" rx="6" fill="#2c0b0e" stroke="#f87171" stroke-width="1"/>
+      <text x="943" y="580" class="sans" font-size="11.5" font-weight="600" fill="#fecaca" text-anchor="middle">外部副作用永走 HITL</text>
+
+      <rect x="1046" y="563" width="190" height="26" rx="6" fill="#2c0b0e" stroke="#f87171" stroke-width="1"/>
+      <text x="1141" y="580" class="sans" font-size="11.5" font-weight="600" fill="#fecaca" text-anchor="middle">可随时黑盒拔除</text>
+
+      <rect x="848" y="596" width="388" height="26" rx="6" fill="#2c0b0e" stroke="#f87171" stroke-width="1"/>
+      <text x="1042" y="613" class="sans" font-size="11.5" font-weight="600" fill="#fecaca" text-anchor="middle">
+        单次独立 Git 提交可回退（<tspan class="mono">git revert</tspan> 原子回滚）
+      </text>
+    </g>
+  </g>
+
+  <!-- ==================== BOTTOM FLOW & CONTRACT STRIP ==================== -->
+  <g id="bottom-strip">
+    <!-- Left AST Boundary Strip -->
+    <rect x="28" y="650" width="612" height="34" rx="8" fill="#141923" stroke="#30363d" stroke-width="1"/>
+    <circle cx="46" cy="667" r="4" fill="#fbbf24"/>
+    <text x="58" y="671" class="sans" font-size="10.8" fill="#e2e8f0">
+      AST 零反向保护：<tspan class="mono" fill="#fde68a">capabilities/scripts/</tspan> 严禁 <tspan class="mono" fill="#fca5a5">import governance</tspan>（<tspan class="mono" fill="#93c5fd">test_layer_boundary</tspan>）
+    </text>
+
+    <!-- Right One-Way Flow Legend Strip -->
+    <rect x="652" y="650" width="600" height="34" rx="8" fill="#18122b" stroke="#7c3aed" stroke-width="1"/>
+    <line x1="668" y1="667" x2="698" y2="667" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arrow-violet)"/>
+    <text x="710" y="671" class="sans" font-size="11.2" font-weight="600" fill="#e9d5ff">
+      单向只读 FactEvent JSONL + 证据制品（核心永不调用治理层 · 零反向污染）
+    </text>
+  </g>
+</svg>

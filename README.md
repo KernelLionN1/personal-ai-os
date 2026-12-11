@@ -7,30 +7,9 @@
 
 ## 架构全景图
 
+![Personal AI OS Architecture](diagrams/architecture.svg)
+
 > 交互式活文档画布见 [diagrams/architecture-workbench.canvas](diagrams/architecture-workbench.canvas)（标准 JSON Canvas 格式，支持 Obsidian 直接打开）。
-
-```mermaid
-flowchart TB
-    subgraph CORE["三层轻量核心（严格单向依赖 · 0 反向 import）"]
-        direction TB
-        L3["Layer 3 · 参谋长总控层<br/>chief-of-staff（Poteto 范式）面向人类对齐意图与定计划<br/>动态分批派 Subagent / Orca Worker · Worktree 隔离<br/>（已退役固定流程状态机）"]
-        L2["Layer 2 · 执行与毫秒级无状态门禁<br/>原生宿主（Codex / Claude Code / Cursor / Antigravity）+ Orca 运行态<br/>事前：git_guard · 事后：scope_guard / verify_router / receipt_check / with_live_service<br/>只读打杂：janitor_agent（低频定时整理）· 只读观测：harness-console"]
-        L1["Layer 1 · 静态资产块（0 执行态）<br/>capabilities/{skills,rules,agents,mcp,scripts} · exit_codes.json<br/>Three-Zone Vault（dailyStore / glossary / llm_wiki）<br/>CLI：aihub / ai-context / ai-memory / mcp-call / ai-html"]
-        L3 -->|"契约派发 + 动态分批"| L2
-        L2 -->|"确定性 CLI (--json) 单向消费"| L1
-    end
-
-    subgraph SIDECAR["独立侧边治理包 · governance/（零外部依赖 · 可随时黑盒拔除）"]
-        direction TB
-        SPI["版本化 SPI 契约<br/>FactEvent → VerifierAdapter → NormalizedVerdict<br/>→ Optimizer → GovernanceAdvice"]
-        CB["三道确定性熔断器<br/>① 外部副作用永走 HITL<br/>② FATAL / PREFLIGHT 立即 ESCALATE<br/>③ 同签名连撞 ≥ 2 次，或当前仍失败且达到配置重试预算即熔断（硬上限 MAX_RETRIES=3）"]
-        TRIAGE["五层纠偏分流 + 防脱节体检<br/>Codebase → Static Analysis → Rules → Skills → Style/Memory<br/>docs-check 巡检核心文档与 MANIFEST 鲜度"]
-        SPI --> CB --> TRIAGE
-    end
-
-    L2 -.->|"单向写入 JSONL 事实事件流"| SPI
-    L1 -.->|"只读消费 exit_codes.json"| SPI
-```
 
 ---
 
@@ -81,6 +60,7 @@ personal-ai-os/
 ├── .githooks/
 │   └── pre-push                                       # 推送前通用脱敏防呆门禁（支持本机私有黑名单）
 ├── diagrams/
+│   ├── architecture.svg                               # 宽屏矢量架构全景图（深浅色自适应）
 │   └── architecture-workbench.canvas                  # JSON Canvas 活文档工作台（三层 + 侧边治理 + 熔断流）
 ├── docs/                                              # 最新架构蓝图分册（只读脱敏派生）
 │   ├── 00-architecture-overview.md                    # 00 · 三层核心 + 侧边治理 SPI + Orca 运行态总览
