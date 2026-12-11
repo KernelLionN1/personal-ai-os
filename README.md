@@ -1,7 +1,7 @@
 # Personal AI OS 2.0 · 三层轻量核心与独立侧边治理蓝图
 
 > **定位声明**：本仓库是一份**轻量级个人 AI 研发工作区架构蓝图与可复刻模板**（Architecture Blueprint & Starter Templates），**不是**重型 Agent（智能体）替代框架、后台调度平台或容器编排系统。
-> 核心理念：**三层轻量核心 + 独立侧边治理包（Sidecar `governance/`）+ Orca 原生运行态 + 统一 `exit_codes.json` 单一真值源 + 5 Agent 参谋长范式**。微观代码推理 100% 留给原生编码客户端，外层仅做确定性装配、毫秒级无状态门禁与可拔除只读治理。
+> 核心理念：**三层轻量核心 + 独立侧边治理包（Sidecar `governance/`）+ Orca 原生运行态 + 统一 `exit_codes.json` 单一真值源 + 多 Agent 参谋长范式**。微观代码推理 100% 留给原生编码客户端，外层仅做确定性装配、毫秒级无状态门禁与可拔除只读治理。
 
 ---
 
@@ -13,23 +13,23 @@
 
 ---
 
-## 5 Agent 角色体系
+## 多 Agent 参谋长体系（当前参考基线，不限固定数量）
 
-所有角色按执行边界正交拆分，研发写/读分离，非编码与后台整理独立隔离，全局零内部项目硬编码：
+以 `chief-of-staff`（参谋长）为统一总控入口，下方专职 Agent 池按业务域与演进需要**动态扩展或收口**（不预设硬性数量上限）；以下为当前编码与知识工作流的参考基线：
 
 | 角色 | 类型 | 职责与执行边界 |
 | --- | --- | --- |
 | **`chief-of-staff`** | 主控参谋长（Layer 3） | 遵循 Poteto 范式：面向人类对齐意图、收敛方案与计划，动态分批派发 Subagent / Orca Worker 并通过机器门禁把关合并；**严禁直接修改业务源码与测试**。 |
 | **`coder`** | 写路径执行者（Layer 2） | 全栈功能实现与评审返修；按 Red→Green TDD（测试驱动开发）垂直切片落地，按需通过 `aihub brief --skill` 挂接栈技能。 |
-| **`code-reviewer`** | 唯一研发只读评估基座（Layer 2） | 默认单叶子执行 Spec（需求规格）+ Standards（编码规范）双轴评审；按需动态挂载 `--skill code-audit`（深度体检/反例猎手）或 `--skill live-verify-gate`（无 Mock 实机验真）。 |
+| **`code-reviewer`** | 唯一研发只读评估基座（Layer 2） | 默认单叶子执行 Spec（需求规格）+ Standards（编码规范）双轴评审；按需动态挂载 `--skill code-audit`（结合 **`ub-mode` 三 CLI：`dryer` 查重 / `crapper` 复杂度覆盖热点 / `mutator` 隔离变异测试** 与 `run_ub_diff.py` 做深度体检与反例猎手）或 `--skill live-verify-gate`（无 Mock 实机验真）。 |
 | **`content-distiller`** | 多媒介知识沉淀执行者（Layer 2） | 统一拆解书籍、视频、长文与剪藏，遵循 Three-Zone Vault 写前门禁沉淀至 `~/ws/localStore/`。 |
 | **`janitor`** | 后台只读打杂（Layer 2） | `janitor_agent.py` + `janitor_jobs/` 驱动低频定时整理（剪藏摘要、周报、上游雷达）；严格只读业务仓，产物单向投递至 `dailyStore/` 收件区或 `~/ws/scratch/`，绝不自动改代码。 |
 
 ---
 
-## 6 个自研 CLI 工具
+## 6 个自研 CLI 与按需体检工具
 
-统一收口在 `~/ws/env/capabilities/scripts/`（或 `~/ws/env/projects/_shared/`）并软链/安装至 `~/.local/bin/`，遵循 `--json` 确定性契约与 `exit_codes.json`：
+核心自研 CLI 统一遵循 `--json` 确定性契约与 `exit_codes.json`（5 个 `~/.local/bin/` CLI + 1 个侧边 `governance` CLI；另有 Layer 2 只读控制台 `harness-console` 与 `ub-mode` 第三方体检三 CLI `dryer` / `crapper` / `mutator`）：
 
 | CLI | 所在层 | 核心职责 |
 | --- | --- | --- |
@@ -38,7 +38,7 @@
 | **`ai-memory`** | Layer 1 | 任务结束高信号记忆复盘与候选审查（`importance >= 4`），隔离日常对话与核心规则写权限。 |
 | **`mcp-call`** | Layer 1 | 低频外部 MCP 按需单次拉起与调用桥接（`servers` / `tools` / `call`），避免常驻进程撑爆上下文。 |
 | **`ai-html`** | Layer 1 | 指定里程碑节点的只读 HTML 可视化报告生成器。 |
-| **`harness-console`** | Layer 2（只读观测） | Go 纯标准库单二进制（`127.0.0.1:8787`，零外部依赖），聚合多仓版本锁、`aihub doctor`、脱敏 Hook 审计与 `obsidian://` 深度跳转，严格只读。 |
+| **`governance`** | 侧边独立包 | 独立只读侧边治理 CLI（`python3 -m governance diagnose / docs-check`），负责退出码归一化、三道熔断器、五层纠偏分流与文档周更防脱节体检。 |
 
 ---
 
@@ -55,7 +55,7 @@
 
 ```text
 personal-ai-os/
-├── README.md                                          # 本文件：全景总览、5 Agent、6 CLI 与快速上手
+├── README.md                                          # 本文件：全景总览、多 Agent 参谋长、CLI 与快速上手
 ├── LICENSE                                            # MIT License
 ├── .githooks/
 │   └── pre-push                                       # 推送前通用脱敏防呆门禁（支持本机私有黑名单）

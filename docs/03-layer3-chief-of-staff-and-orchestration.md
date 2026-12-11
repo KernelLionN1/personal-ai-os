@@ -64,13 +64,15 @@ contract.json（唯一任务契约 · 严格 9 键白名单）
 
 ---
 
-## 四、5 Agent 正交协同矩阵
+## 四、多 Agent 参谋长协同矩阵（当前参考基线，按需扩展）
+
+> 说明：以下角色并非架构硬性定数，而是当前编码与知识场景下的最小参考基线；以 `chief-of-staff` 为唯一总控入口，下方专职 Agent 池随业务域动态增减。
 
 | 角色 | 写权限 | 调度层级 | 典型协同方式 |
 | --- | --- | --- | --- |
 | **`chief-of-staff`** | 仅规划/派单，禁改业务码 | Layer 3 主控 | 面向人类定计划，动态分批派发并收口放行 |
 | **`coder`** | 受 `allowed_paths` 约束写业务码 | Layer 2 写叶子 | 在独立 Worktree 中 Red→Green TDD 落地并自测 |
-| **`code-reviewer`** | 严格只读（`AIHUB_READONLY=1`） | Layer 2 读叶子 | 双轴评审；按需挂 `code-audit` / `live-verify-gate` |
+| **`code-reviewer`** | 严格只读（`AIHUB_READONLY=1`） | Layer 2 读叶子 | 双轴评审；按需挂 `code-audit`（含 `ub-mode` 三 CLI：`dryer`/`crapper`/`mutator` + `run_ub_diff.py`）/ `live-verify-gate` |
 | **`content-distiller`** | 受 `vault check-write` 约束 | Layer 2 内容叶子 | 多媒介拆解，沉淀至 `dailyStore/` 或经门禁入 `llm_wiki/` |
 | **`janitor`** | 业务仓严格只读 | Layer 2 后台低频 | 定时摘要与巡检，单向投递收件区，永不自动改代码 |
 

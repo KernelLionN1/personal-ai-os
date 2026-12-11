@@ -38,6 +38,7 @@ Worker 交卷仅代表执行结束，**不等于验收通过**。所有跨边界
 | **`verify_router.py`** | `capabilities/scripts/` | 读取 `projects/<repo>/factory/verify_routes.json`，基于 NUL 分隔 `git diff --name-status -z`（重命名同时评估源与目标）确定性路由至 `docs_only / standard / live / ub / live+ub`，并解析动态模型槽位；工作树未提交且要求 `--require-clean` 时返回 `exit 4`（`NEED_COMMIT`）。 |
 | **`receipt_check.py`** | `capabilities/scripts/` | 收口 `coder` 与唯一研发只读角色 `code-reviewer` 的交卷回执验真；支持 `--expect-audit` 与 `--expect-live`（绑定主控持有的实机报告 `run_id`、`head_sha`、`smoke_cmd` 与 `cleanup_verified`）；`NO_GO`、`CONDITIONAL_GO` 与 `FINDINGS` 统一置 `blocks_merge=true`（`--fail-on-block` 退出码 `2`）。 |
 | **`with_live_service.py`** | `capabilities/scripts/` | 托管无 Mock 实机验真：按动态空闲回环端口拉起本地服务，执行无重定向健康探针与实例身份核验、`0700/0600` `O_NOFOLLOW` 脱敏日志与全进程组（PGID）回收校验；依赖/凭证缺失或外部副作用时以 **`exit 10`（`PREFLIGHT`）** 输出结构化 `[LiveVerifyRequest]` 交由人类拍板，绝不假绿。 |
+| **`run_ub_diff.py` + `ub-mode` 三 CLI** | `capabilities/scripts/` + `upstream/cli/` | 挂载至 `code-reviewer --skill code-audit` 按需深度体检：`dryer`（增量查重）、`crapper`（高复杂度低覆盖热点）、`mutator`（隔离变异测试），配合 `run_ub_diff.py` 在干净 detached worktree / `/tmp` 隔离执行，绝不原地污染工作树，不接入默认自动门禁。 |
 | **`pre_review_check.py`** + 仓权威门禁 | `projects/<repo>/factory/tools/` + 业务仓自带 | 3 秒机械预检（`ast-grep` 规则 `warning/error` + 查重）叠加目标业务仓权威测试门禁（验证 `HEAD` 匹配、工作树干净与受影响测试全过）。 |
 
 > **与侧边治理对接**：上述门禁每次运行可单向追加结构化 JSONL 事实事件（`FactEvent`）至运行日志，供侧边 `governance/` 只读诊断与熔断分析，门禁本身保持 0 治理状态、0 `import governance`。
