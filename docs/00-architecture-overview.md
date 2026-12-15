@@ -2,7 +2,7 @@
 
 # 00 · 架构总览（2.0 三层轻量核心基线 + 3.0 升级指引）
 
-> **3.0 升级指引**：Personal AI OS 已演进至 **3.0（四平面自循环架构）**——引入双顶层目标（减少人类注意力税 + AI-Native 自循环）、`lead`（≤ 1.5 KB）四角色写域分权、四端 `enforced | advisory` 诚实矩阵、统一 `~/ws/logs/` 运行态、`fix_loop` + `governance replay` 三道熔断、4 列交付看板与 `/correct` 五门禁硬闭环。**完整 3.0 总案请直接阅读 [05 · Personal AI OS 3.0 架构总案与自循环蓝图](05-personal-ai-os-3.0-architecture.md)**；本册保留为 2.0 三层核心与侧边治理 SPI 的基础分层参考。
+> **3.0 升级指引**：Personal AI OS 已演进至 **3.0（4 步研发流水线与自循环架构）**——引入双顶层目标（减少人类注意力税 + AI-Native 自循环）、`lead`（≤ 1.5 KB）四角色写域分权、四端 `enforced | advisory` 诚实矩阵、统一 `~/ws/logs/` 运行态、`fix_loop` + `governance replay` 三道熔断、4 列交付看板与 `/correct` 五门禁硬闭环。**新读者建议先看 [术语速查与前置概念（GLOSSARY）](GLOSSARY.md)，完整 3.0 总案请直接阅读 [05 · Personal AI OS 3.0 架构总案与自循环蓝图](05-personal-ai-os-3.0-architecture.md)**；本册保留为 2.0 三层核心与侧边治理 SPI 的基础分层参考。
 
 > **本册定位**：Personal AI OS 2.0 的三层轻量核心边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册**不写死动态提交 SHA 与 Skill 总数**。
 > - 交互画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 快速上手入口：[README](../README.md)

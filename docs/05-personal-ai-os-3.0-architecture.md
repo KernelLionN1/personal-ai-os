@@ -2,7 +2,7 @@
 
 # 05 · Personal AI OS 3.0 架构总案与自循环蓝图
 
-> **本册定位**：Personal AI OS 3.0 的公开架构总案与演进路线图，承接并升级 [00 · 架构总览（2.0 三层轻量核心基线）](00-architecture-overview.md)。
+> **本册定位**：Personal AI OS 3.0 的公开架构总案与演进路线图，承接并升级 [00 · 架构总览（2.0 三层轻量核心基线）](00-architecture-overview.md)；首次阅读建议先看 [术语速查与前置概念（GLOSSARY）](GLOSSARY.md)。
 > - 交互式画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 全景总览：[README](../README.md)
 > - 配套静态模板：[exit_codes.example.json](../templates/exit_codes.example.json) · [probes.example.yaml](../templates/probes.example.yaml) · [harness-bench.example.json](../templates/harness-bench.example.json)
 
@@ -43,21 +43,21 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 
 ---
 
-## 二、Personal AI OS 3.0 四平面全景架构
+## 二、Personal AI OS 3.0 4 步研发流水线全景架构
 
 ```text
 ================================================================================
-Plane 0 · 外循环可插拔接入面 (External Issue Ingress SPI)  [按事件调用，无常驻/无DB]
+1. 需求入口 · 外部 Issue 收件箱 (External Issue Ingress SPI)  [按事件调用，无常驻/无DB]
   GitHub Issue · Linear · Slack · 飞书 Bot · 钉钉机器人 · Discord  (远期 Backlog)
     └─ 5重零信任防线: 验签防重放 → 发送者白名单(屏蔽Bot自激) → 幂等去重 → <untrusted_data>隔离 → 服务端定仓定域
     ▼  IssueEnvelope/v1 (JSON)
 ================================================================================
-Plane 1 · 控制面与策略路由 (Control Plane)  [Lead / Orca / 写域与分门策略]
+2. 任务调度 · lead 拆单派活与策略路由  [Lead / Orca / 写域与分门策略]
   lead (≤1.5KB · Claude 禁通配 orca* | Codex workspace-write 保 Orca IPC)
   Orca 原生隔离 Worktree · 四角色写域分权 (lead_orch | code_repo | vault_distill | read_only)
     ▼  contract.json (9键) + verify_router.py (4档路由)
 ================================================================================
-Plane 2 · 执行、验证与熔断面 (Execution & Verification / Breaker Plane · 重心倾斜验证与熔断)
+3. 研发与质检 · 编码 + 门禁 + 评审熔断  [重心倾斜验证与熔断]
   [实现层] Bounded coder / distiller Worktree + git_guard (写域隔离 + 高危命令拦截)
       ▼
   [验证与熔断层 · fix_loop]
@@ -69,9 +69,9 @@ Plane 2 · 执行、验证与熔断面 (Execution & Verification / Breaker Plane
        ├─ PROCEED ──────────────► 双向门本地可逆合并(+分层抽样) / 单向门 100% HITL 审批
        ├─ ADVISE_RETRY ─────────► 定向最小违规 Brief 返修 (≤2次最小修复，第2轮收窄 allowed_paths)
        ├─ ESCALATE ─────────────► 立即冻结 Worktree + 复盘包 + 人工接管 (同签名连败 / A→B→A 震荡 / 副作用)
-       └─ PROPOSE_OPTIMIZATION ─► 自动触发 Plane 3 `/correct` L1–L2 固化微票
+       └─ PROPOSE_OPTIMIZATION ─► 自动触发「4. 交付看板与复盘」的 `/correct` L1–L2 固化微票
 ================================================================================
-Plane 3 · 硬闭环、看板与运维沉淀面 (Hardening, Kanban & Ops Plane)
+4. 交付看板与复盘 · 看板抽查 + 规则固化 + 巡检  [Hardening, Kanban & Ops]
   `/correct` (`correct_cli`) L1–L2 五门禁微票 (回归单测 / ast-grep warning→error / git_guard / exit_codes)
   4 列交付看板 (`kanban_cli` + `harness-console` 127.0.0.1:8787 + 受控本地拍板)
   主动架构体检探针 (`arch_audit_probe`) · 12 题回归基准 (`bench_runner`) · 确定性运维探针核 (`ops_probes`)
