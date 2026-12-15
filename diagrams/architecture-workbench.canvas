@@ -1,176 +1,54 @@
 {
-  "nodes": [
-    {
-      "id": "n_readme",
-      "type": "file",
-      "file": "README.md",
-      "x": 0,
-      "y": 0,
-      "width": 440,
-      "height": 300,
-      "color": "2"
-    },
-    {
-      "id": "n_overview",
-      "type": "file",
-      "file": "docs/00-architecture-overview.md",
-      "x": 0,
-      "y": 380,
-      "width": 440,
-      "height": 340,
-      "color": "5"
-    },
-    {
-      "id": "n_orca",
-      "type": "text",
-      "text": "## Orca 原生运行态 & 5 Agent 体系\n\n- **已退役固定流程状态机**：以 Orca 原生 Worktree 隔离与生命周期管理替代外部锁文件状态机。\n- **5 Agent 正交协同**：\n  1. `chief-of-staff`（参谋长 · 定计划/派批/禁改业务码）\n  2. `coder`（写路径 TDD 执行者）\n  3. `code-reviewer`（唯一研发只读评估基座）\n  4. `content-distiller`（多媒介知识沉淀）\n  5. `janitor`（后台低频只读打杂）\n- **安全红线**：本地仓门禁 ≠ OS 强隔离沙箱。",
-      "x": 0,
-      "y": 800,
-      "width": 440,
-      "height": 320,
-      "color": "3"
-    },
-    {
-      "id": "n_layer3",
-      "type": "file",
-      "file": "docs/03-layer3-chief-of-staff-and-orchestration.md",
-      "x": 580,
-      "y": 0,
-      "width": 500,
-      "height": 320,
-      "color": "6"
-    },
-    {
-      "id": "n_layer2",
-      "type": "file",
-      "file": "docs/02-layer2-execution-block.md",
-      "x": 580,
-      "y": 400,
-      "width": 500,
-      "height": 320,
-      "color": "5"
-    },
-    {
-      "id": "n_layer1",
-      "type": "file",
-      "file": "docs/01-layer1-asset-block.md",
-      "x": 580,
-      "y": 800,
-      "width": 500,
-      "height": 320,
-      "color": "4"
-    },
-    {
-      "id": "n_sidecar_doc",
-      "type": "file",
-      "file": "docs/04-sidecar-governance-and-exit-codes.md",
-      "x": 1220,
-      "y": 0,
-      "width": 520,
-      "height": 300,
-      "color": "1"
-    },
-    {
-      "id": "n_spi_flow",
-      "type": "text",
-      "text": "## 侧边治理 SPI 数据流（零外部依赖 · 可黑盒拔除）\n\n`FactEvent (governance.fact_event/v1)`\n  ↓ `DefaultVerifierAdapter`（只读消费 `exit_codes.json`）\n`NormalizedVerdict ∈ { PASS | FIXABLE | FATAL | PREFLIGHT }`\n  ↓ `RuleBasedOptimizer`\n`GovernanceAdvice (governance.advice/v1)`\n  → `PROCEED | ADVISE_RETRY | ESCALATE | PROPOSE_OPTIMIZATION`\n\n> 约束：`capabilities/scripts/` 严禁 `import governance`。",
-      "x": 1220,
-      "y": 380,
-      "width": 520,
-      "height": 300,
-      "color": "1"
-    },
-    {
-      "id": "n_breaker_flow",
-      "type": "text",
-      "text": "## 三道熔断器状态流 & 五层纠偏分流\n\n1. **熔断 1（外部副作用）**：`has_external_side_effect=True` → 永走 HITL `ESCALATE`\n2. **熔断 2（硬错误不可洗白）**：`FATAL / PREFLIGHT` 或同 `run_id` 历史硬熔断 → `ESCALATE`\n3. **熔断 3（防死循环）**：同签名连撞 ≥ 2 次，或当前仍失败且达到配置重试预算即熔断（硬上限 `MAX_RETRIES=3`）→ `ESCALATE`；前期重复 ≥ 2 次后 `PASS` → `PROPOSE_OPTIMIZATION`\n\n**五层纠偏**：`1. Codebase` → `2. Static Analysis` → `3. Rules` → `4. Skills` → `5. Style/Memory`\n**防脱节体检**：`python3 -m governance docs-check` · 单次独立 Git 提交可 `git revert`",
-      "x": 1220,
-      "y": 760,
-      "width": 520,
-      "height": 360,
-      "color": "1"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e_readme_overview",
-      "fromNode": "n_readme",
-      "fromSide": "bottom",
-      "toNode": "n_overview",
-      "toSide": "top",
-      "label": "全景导读与红线"
-    },
-    {
-      "id": "e_overview_l3",
-      "fromNode": "n_overview",
-      "fromSide": "right",
-      "toNode": "n_layer3",
-      "toSide": "left",
-      "label": "动态双轨入口"
-    },
-    {
-      "id": "e_l3_l2",
-      "fromNode": "n_layer3",
-      "fromSide": "bottom",
-      "toNode": "n_layer2",
-      "toSide": "top",
-      "label": "参谋长分批派发 + 同源 9 键契约"
-    },
-    {
-      "id": "e_l2_l1",
-      "fromNode": "n_layer2",
-      "fromSide": "bottom",
-      "toNode": "n_layer1",
-      "toSide": "top",
-      "label": "确定性 CLI (--json) 单向消费 · 0 反向 import"
-    },
-    {
-      "id": "e_orca_l2",
-      "fromNode": "n_orca",
-      "fromSide": "right",
-      "toNode": "n_layer2",
-      "toSide": "left",
-      "label": "Orca 原生运行态 & Worktree"
-    },
-    {
-      "id": "e_orca_l3",
-      "fromNode": "n_orca",
-      "fromSide": "top",
-      "toNode": "n_overview",
-      "toSide": "bottom",
-      "label": "退役固定状态机"
-    },
-    {
-      "id": "e_l2_spi",
-      "fromNode": "n_layer2",
-      "fromSide": "right",
-      "toNode": "n_spi_flow",
-      "toSide": "left",
-      "label": "单向输出 JSONL FactEvent"
-    },
-    {
-      "id": "e_l1_spi",
-      "fromNode": "n_layer1",
-      "fromSide": "right",
-      "toNode": "n_spi_flow",
-      "toSide": "left",
-      "label": "只读消费 exit_codes.json"
-    },
-    {
-      "id": "e_sidecar_spi",
-      "fromNode": "n_sidecar_doc",
-      "fromSide": "bottom",
-      "toNode": "n_spi_flow",
-      "toSide": "top",
-      "label": "Sidecar SPI 规范"
-    },
-    {
-      "id": "e_spi_breaker",
-      "fromNode": "n_spi_flow",
-      "fromSide": "bottom",
-      "toNode": "n_breaker_flow",
-      "toSide": "top",
-      "label": "NormalizedVerdict → 熔断与五层纠偏"
-    }
-  ]
+	"nodes":[
+		{"id":"grp-arch","type":"group","x":0,"y":0,"width":1460,"height":1540,"color":"4","label":"分区一 · Personal AI OS 3.0 四平面与写域分权（双目标：减少人类注意力税 + AI-Native 自循环）"},
+		{"id":"grp-state","type":"group","x":1720,"y":0,"width":2240,"height":1540,"color":"5","label":"分区二 · 同轮 FactEvent 聚合重放 / 三道熔断 + 四列看板抽查闭环"},
+		{"id":"n-p0","type":"text","x":60,"y":90,"width":560,"height":260,"color":"6","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Plane 0 · 多源接入面</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>源</b>：GitHub / Slack / 飞书 / 钉钉（P2 延后）</li><li style=\"margin-bottom:6px;\"><b>防线</b>：验签 → 白名单 → 幂等 → 正文隔离 → 服务端定仓</li><li style=\"margin-bottom:6px;\"><b>输出</b>：<code>IssueEnvelope/v1</code>（改码默认停审批闸）</li></ul>"},
+		{"id":"n-p1","type":"text","x":60,"y":430,"width":560,"height":290,"color":"5","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Plane 1 · 控制面与路由</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b><code>lead</code>（≤1.5KB）</b>：定级、派单、读熔断、看板 <code>triage</code></li><li style=\"margin-bottom:6px;\"><b>契约</b>：<code>contract.json</code> + <code>verify_router.py</code> 四档路由</li><li style=\"margin-bottom:6px;\"><b>双轨</b>：日常直跑零拦截；复杂任务切入四平面</li></ul>"},
+		{"id":"n-p2","type":"text","x":60,"y":800,"width":560,"height":320,"color":"4","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Plane 2 · 执行、验证与熔断</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>实现</b>：<code>coder</code> / <code>distiller</code> + <code>git_guard.py</code></li><li style=\"margin-bottom:6px;\"><b>L0 短路（2.4s–24s）</b>：<code>scope</code> → <code>pre_review</code> → <code>ctrim</code> → <code>affected_tests</code></li><li style=\"margin-bottom:6px;\"><b>L1 审查</b>：仅 L0 全绿入 <code>reviewer</code> + 扇出审计</li><li style=\"margin-bottom:6px;\"><b>L2 熔断</b>：<code>governance replay</code> + <code>exit_codes.json</code></li></ul>"},
+		{"id":"n-p3","type":"text","x":60,"y":1200,"width":560,"height":260,"color":"3","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Plane 3 · 硬闭环、看板与运维</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b><code>/correct</code></b>：L1–L2 五门禁销账，禁只落 <code>memory</code></li><li style=\"margin-bottom:6px;\"><b>4 列看板</b>：<code>kanban_cli</code> + <code>harness-console</code> 只读</li><li style=\"margin-bottom:6px;\"><b>运维与真源</b>：<code>ops_probes</code> + <code>env/capabilities</code> + <code>localStore</code></li></ul>"},
+		{"id":"n-roles","type":"text","x":840,"y":90,"width":560,"height":420,"color":"2","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">四角色写域分权与四端矩阵</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b><code>lead</code></b> (<code>lead_orch</code>)：编排与 <code>triage</code>，禁写码与 Wiki</li><li style=\"margin-bottom:6px;\"><b><code>coder</code></b> (<code>code_repo</code>)：业务仓 TDD，禁写 <code>localStore</code></li><li style=\"margin-bottom:6px;\"><b><code>distiller</code></b> (<code>vault_distill</code>)：知识沉淀，强过 <code>check-write</code></li><li style=\"margin-bottom:6px;\"><b><code>reviewer</code></b> (<code>read_only</code>)：物理只读异构审查</li><li style=\"margin-bottom:6px;\"><b>强弱</b>：Claude/Codex <code>enforced</code> · Antigravity/Cursor <code>advisory</code></li></ul>"},
+		{"id":"n-orca","type":"text","x":840,"y":590,"width":560,"height":220,"color":"6","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Orca 运行态 + <code>~/ws/logs/</code></div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>编排</b>：Worktree 隔离（WIP≤5）、无常驻、无 DB</li><li style=\"margin-bottom:6px;\"><b>统一目录</b>：<code>runs/</code> · <code>kanban/</code> · <code>secrets/</code>(700) · <code>fact_events</code></li></ul>"},
+		{"id":"n-gov","type":"text","x":840,"y":890,"width":560,"height":260,"color":"1","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">Sidecar · <code>governance/</code></div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>隔离</b>：纯 Python 标准库，双向零 <code>import</code></li><li style=\"margin-bottom:6px;\"><b>命令</b>：<code>replay</code> · <code>diagnose</code> · <code>docs-check</code> · <code>eval</code></li><li style=\"margin-bottom:6px;\"><b>原则</b>：物理只读，独立原子 Commit 可单次 <code>revert</code></li></ul>"},
+		{"id":"n-swamp","type":"text","x":840,"y":1230,"width":560,"height":220,"color":"3","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">防橡胶图章 + Swamp 理念</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>4 防线</b>：缺证即停 · 3 行决策头 · 单向门逐项 <code>approve</code> · 注意力税护栏</li><li style=\"margin-bottom:6px;\"><b>Swamp</b>：声明式管道 + 脱敏快照 + CLI <code>--schema</code></li></ul>"},
+		{"id":"s-l0","type":"text","x":1920,"y":90,"width":520,"height":250,"color":"4","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">① L0 秒级门禁短路</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><code>scope</code> → <code>pre_review</code> → <code>ctrim</code> → <code>affected_tests</code></li><li style=\"margin-bottom:6px;\">直出 <code>FactEvent/v1</code>；任一失败即短路（目标 2.4s–24s）</li></ul>"},
+		{"id":"s-l1","type":"text","x":1920,"y":410,"width":520,"height":220,"color":"5","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">② L1 异构并行审查</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">仅 L0 全绿进入，非同源只读 <code>reviewer</code> 扇出审计</li><li style=\"margin-bottom:6px;\">产出结构化裁决（非 <code>GO</code> 禁判 <code>PROCEED</code>）</li></ul>"},
+		{"id":"s-replay","type":"text","x":1920,"y":700,"width":520,"height":220,"color":"2","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">③ <code>governance replay</code></div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">强制 <code>(run_id, task_id)</code> 隔离，保留次签名归因</li><li style=\"margin-bottom:6px;\">同轮聚合 1 条决定性事件，外锁全部 <code>ESCALATE</code></li></ul>"},
+		{"id":"s-retry","type":"text","x":1920,"y":990,"width":520,"height":220,"color":"3","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">④ <code>ADVISE_RETRY</code> 返修</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">只传最小简报 + <code>file:line</code>，收窄 <code>allowed_paths</code></li><li style=\"margin-bottom:6px;\">静默自愈不打断人（至多 2 次最小修复）</li></ul>"},
+		{"id":"s-escalate","type":"text","x":1920,"y":1280,"width":520,"height":190,"color":"1","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">⑤ <code>ESCALATE</code> 锁存叫人</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">冻结 Worktree + 输出复盘包，此时才叫人介入</li><li style=\"margin-bottom:6px;\">一旦锁存，后续 <code>PASS</code> 不可洗白</li></ul>"},
+		{"id":"s-cb1","type":"text","x":2660,"y":90,"width":520,"height":220,"color":"1","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">熔断 1 · 硬错前置</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">命中副作用 / <code>FATAL</code>（含未知码、<code>-9</code>）/ <code>PREFLIGHT</code>（<code>exit 10</code>）</li><li style=\"margin-bottom:6px;\"><b>零重试直接 <code>ESCALATE</code></b></li></ul>"},
+		{"id":"s-cb2","type":"text","x":2660,"y":390,"width":520,"height":220,"color":"1","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">熔断 2 &amp; 3 · 连败与上限</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">同签名连败 2 轮或 <b>A→B→A 震荡</b>直接 <code>ESCALATE</code></li><li style=\"margin-bottom:6px;\">超 <code>MAX_RETRIES=3</code> 熔断；预算内 <code>FIXABLE</code> 返修</li></ul>"},
+		{"id":"s-pass","type":"text","x":2660,"y":690,"width":520,"height":220,"color":"4","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">无硬熔断 <code>PASS</code> 分流</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">无重复签名 → <b><code>PROCEED</code></b>（入交付看板）</li><li style=\"margin-bottom:6px;\">有重复签名 → <b><code>PROPOSE_OPT</code></b>（触发 <code>/correct</code>）</li></ul>"},
+		{"id":"s-correct","type":"text","x":2660,"y":990,"width":520,"height":340,"color":"3","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\"><code>/correct</code> 五项销账门禁</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>禁仅落 L5 <code>memory</code></b>，必须过 5 门禁：</li><li style=\"margin-bottom:6px;\">1. 旧错红灯复现</li><li style=\"margin-bottom:6px;\">2. L1 单测 / L2 <code>ast-grep</code> 绿灯</li><li style=\"margin-bottom:6px;\">3. 合法反例零误报</li><li style=\"margin-bottom:6px;\">4. 实际门禁链实测命中</li><li style=\"margin-bottom:6px;\">5. 独立复核 + 独立原子 Commit</li></ul>"},
+		{"id":"k-submit","type":"text","x":3400,"y":90,"width":500,"height":190,"color":"6","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">① 交付建卡 (<code>submit</code>)</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">完工写入 <code>KanbanCard/v1</code> 至 <code>cards.jsonl</code></li><li style=\"margin-bottom:6px;\">仅存轻量摘要与 <code>~/ws/logs/runs/</code> 指针</li></ul>"},
+		{"id":"k-triage","type":"text","x":3400,"y":360,"width":500,"height":220,"color":"5","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">② 参谋长归类 (<code>triage</code>)</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><code>lead</code> 核验门禁与 <code>replay</code>（<b>禁降级 <code>one_way</code></b>）</li><li style=\"margin-bottom:6px;\">按类型与项目分批归类</li></ul>"},
+		{"id":"k-route","type":"text","x":3400,"y":660,"width":500,"height":250,"color":"4","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">③ 单/双向门分级放行</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\"><b>双向门</b>：可单次 <code>revert</code> + 异构 <code>GO</code> → 分层抽样</li><li style=\"margin-bottom:6px;\"><b>单向门</b>：远端副作用/Hook/提案 → <b>3 行决策头 + 100% <code>approve</code></b></li></ul>"},
+		{"id":"k-sample","type":"text","x":3400,"y":990,"width":500,"height":320,"color":"2","text":"<div style=\"font-size:24px;font-weight:700;line-height:1.35;margin-bottom:10px;\">④ 4 列看板抽查与回退</div><ul style=\"font-size:19px;line-height:1.55;margin:0;padding-left:24px;\"><li style=\"margin-bottom:6px;\">一屏 4 列：<code>待整理</code> / <code>待抽查</code> / <code>需拍板</code> / <code>已结束</code></li><li style=\"margin-bottom:6px;\">双向门 <code>sample</code> 销账；单向门显式 <code>approve</code> / <code>decide</code></li><li style=\"margin-bottom:6px;\">异常才按指针开 <code>runs/</code> 恢复现场并 <code>git revert</code>，反哺 <code>/correct</code></li></ul>"}
+	],
+	"edges":[
+		{"id":"e-p0-p1","fromNode":"n-p0","fromSide":"bottom","toNode":"n-p1","toSide":"top","color":"6","label":"IssueEnvelope"},
+		{"id":"e-p1-p2","fromNode":"n-p1","fromSide":"bottom","toNode":"n-p2","toSide":"top","color":"5","label":"contract+brief"},
+		{"id":"e-p2-p3","fromNode":"n-p2","fromSide":"bottom","toNode":"n-p3","toSide":"top","color":"4","label":"PROCEED/建卡"},
+		{"id":"e-p1-roles","fromNode":"n-p1","fromSide":"right","toNode":"n-roles","toSide":"left","color":"2","label":"写域分权"},
+		{"id":"e-roles-orca","fromNode":"n-roles","fromSide":"bottom","toNode":"n-orca","toSide":"top","color":"6","label":"派发 Worker"},
+		{"id":"e-p2-gov","fromNode":"n-p2","fromSide":"right","toNode":"n-gov","toSide":"left","color":"1","label":"FactEvent"},
+		{"id":"e-orca-gov","fromNode":"n-orca","fromSide":"bottom","toNode":"n-gov","toSide":"top","color":"1","label":"logs/ 证据"},
+		{"id":"e-gov-p3","fromNode":"n-gov","fromSide":"left","toNode":"n-p3","toSide":"right","color":"3","label":"Advice"},
+		{"id":"e-l0-l1","fromNode":"s-l0","fromSide":"bottom","toNode":"s-l1","toSide":"top","color":"4","label":"L0 全绿"},
+		{"id":"e-l0-replay","fromNode":"s-l0","fromSide":"left","toNode":"s-replay","toSide":"left","color":"1","label":"L0 短路"},
+		{"id":"e-l1-replay","fromNode":"s-l1","fromSide":"bottom","toNode":"s-replay","toSide":"top","color":"5","label":"聚合证据"},
+		{"id":"e-retry-l0","fromNode":"s-retry","fromSide":"left","toNode":"s-l0","toSide":"left","color":"3","label":"定向重跑"},
+		{"id":"e-replay-cb1","fromNode":"s-replay","fromSide":"right","toNode":"s-cb1","toSide":"left","color":"2","label":"决定性事件"},
+		{"id":"e-cb1-cb2","fromNode":"s-cb1","fromSide":"bottom","toNode":"s-cb2","toSide":"top","color":"3","label":"FIXABLE"},
+		{"id":"e-cb2-retry","fromNode":"s-cb2","fromSide":"left","toNode":"s-retry","toSide":"right","color":"3","label":"预算内返修"},
+		{"id":"e-cb2-esc","fromNode":"s-cb2","fromSide":"left","toNode":"s-escalate","toSide":"right","color":"1","label":"连败/超限"},
+		{"id":"e-cb1-esc","fromNode":"s-cb1","fromSide":"left","toNode":"s-escalate","toSide":"right","color":"1","label":"熔断 1"},
+		{"id":"e-cb1-pass","fromNode":"s-cb1","fromSide":"right","toNode":"s-pass","toSide":"right","color":"4","label":"PASS"},
+		{"id":"e-pass-correct","fromNode":"s-pass","fromSide":"bottom","toNode":"s-correct","toSide":"top","color":"3","label":"PROPOSE_OPT"},
+		{"id":"e-esc-correct","fromNode":"s-escalate","fromSide":"right","toNode":"s-correct","toSide":"left","color":"1","label":"根因固化"},
+		{"id":"e-pass-submit","fromNode":"s-pass","fromSide":"right","toNode":"k-submit","toSide":"left","color":"6","label":"PROCEED"},
+		{"id":"e-k1-k2","fromNode":"k-submit","fromSide":"bottom","toNode":"k-triage","toSide":"top","color":"5","label":"submitted"},
+		{"id":"e-k2-k3","fromNode":"k-triage","fromSide":"bottom","toNode":"k-route","toSide":"top","color":"4","label":"triaged"},
+		{"id":"e-k3-k4","fromNode":"k-route","fromSide":"bottom","toNode":"k-sample","toSide":"top","color":"2","label":"抽查/HITL"},
+		{"id":"e-k4-correct","fromNode":"k-sample","fromSide":"left","toNode":"s-correct","toSide":"right","color":"1","label":"反哺 /correct"}
+	]
 }

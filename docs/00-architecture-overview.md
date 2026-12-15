@@ -1,8 +1,10 @@
 <!-- Read-only sanitized public export derived from the architecture baseline. -->
 
-# 00 · 架构总览（三层轻量核心 + 独立侧边治理 + Orca 运行态）
+# 00 · 架构总览（2.0 三层轻量核心基线 + 3.0 升级指引）
 
-> **本册定位**：Personal AI OS 2.0 的架构总纲、边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册**不写死动态提交 SHA 与 Skill 总数**。
+> **3.0 升级指引**：Personal AI OS 已演进至 **3.0（四平面自循环架构）**——引入双顶层目标（减少人类注意力税 + AI-Native 自循环）、`lead`（≤ 1.5 KB）四角色写域分权、四端 `enforced | advisory` 诚实矩阵、统一 `~/ws/logs/` 运行态、`fix_loop` + `governance replay` 三道熔断、4 列交付看板与 `/correct` 五门禁硬闭环。**完整 3.0 总案请直接阅读 [05 · Personal AI OS 3.0 架构总案与自循环蓝图](05-personal-ai-os-3.0-architecture.md)**；本册保留为 2.0 三层核心与侧边治理 SPI 的基础分层参考。
+
+> **本册定位**：Personal AI OS 2.0 的三层轻量核心边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册**不写死动态提交 SHA 与 Skill 总数**。
 > - 交互画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 快速上手入口：[README](../README.md)
 
 ---
@@ -51,6 +53,7 @@
 
 - **核心本质**：**轻量 Harness（运行约束壳） = 静态资产确定性引用层 + 毫秒级无状态薄门禁 + 可拔除侧边治理**。不做重型 Agent 替代框架，不建后台常驻调度守护进程或数据库。
 - **分册导航**：
+  - [05 · Personal AI OS 3.0 架构总案与自循环蓝图（推荐优先阅读）](05-personal-ai-os-3.0-architecture.md)
   - [01 · Layer 1 静态资产块](01-layer1-asset-block.md)
   - [02 · Layer 2 执行宿主与毫秒级无状态门禁](02-layer2-execution-block.md)
   - [03 · Layer 3 参谋长总控与动态分批编排](03-layer3-chief-of-staff-and-orchestration.md)

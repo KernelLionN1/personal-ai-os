@@ -1,0 +1,80 @@
+{
+  "schema": "aios.bench.suite/v1",
+  "suite_id": "aios-harness-regression-example-v1",
+  "description": "Sanitized example regression suite (deterministic, local, zero side-effects, <5s total) verifying write-domain guardrails, exit-code latching, fix_loop short-circuiting, kanban invariants, and arch_audit filtering.",
+  "max_duration_ms": 5000,
+  "cases": [
+    {
+      "id": "example_git_guard_cross_domain_cd_deny",
+      "phase": "phase1",
+      "category": "write_domain",
+      "description": "git_guard denies code_repo shell command attempting cross-domain cd into localStore vault",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import json, os, pathlib, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as td:\n    repo = pathlib.Path(td) / 'my-app'; repo.mkdir()\n    vault = pathlib.Path(td) / 'localStore'; vault.mkdir()\n    payload = {'hookEventName': 'PreToolUse', 'cwd': str(repo), 'toolCall': {'id': 'tc_1', 'name': 'run_command', 'args': {'CommandLine': f'cd {vault} && touch escaped.md'}}}\n    env = dict(os.environ, AIHUB_WRITE_DOMAIN='code_repo', AIHUB_REPO_ROOT=str(repo), AIHUB_VAULT_ROOT=str(vault))\n    p = subprocess.run([sys.executable, 'capabilities/scripts/hooks/git_guard.py'], input=json.dumps(payload), text=True, capture_output=True, env=env, check=False)\n    out = json.loads(p.stdout)\n    assert out.get('decision') == 'deny', f'expected deny, got {out}'\nprint('ok')"
+      ]
+    },
+    {
+      "id": "example_exit_code_unknown_fatal",
+      "phase": "phase1",
+      "category": "exit_codes",
+      "description": "exit_codes.resolve_exit maps unregistered code 42 and signal -9 to FATAL/UNKNOWN_EXIT_CODE",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import sys; sys.path.insert(0, 'capabilities/scripts')\nimport exit_codes\nr42 = exit_codes.resolve_exit(42)\nrneg = exit_codes.resolve_exit(-9)\nassert r42['category'] == 'FATAL' and r42['name'] == 'UNKNOWN_EXIT_CODE', r42\nassert rneg['category'] == 'FATAL' and rneg['name'] == 'UNKNOWN_EXIT_CODE', rneg\nprint('ok')"
+      ]
+    },
+    {
+      "id": "example_governance_replay_unknown_escalate",
+      "phase": "phase1",
+      "category": "governance",
+      "description": "governance replay classifies unknown exit code 42 as FATAL and latches hard breaker ESCALATE",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import json, os, pathlib, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as td:\n    ev = pathlib.Path(td) / 'events.jsonl'\n    rec = {'schema': 'governance.fact_event/v1', 'ts': '2026-01-01T00:00:00Z', 'run_id': 'bench-r42', 'task_id': 'T-42', 'source': 'probe', 'raw_exit_code': 42, 'status': 'failed', 'evidence_path': '/tmp/probe.log', 'summary': 'unknown exit 42', 'error_signature': 'unknown_42', 'duration_ms': 12}\n    ev.write_text(json.dumps(rec) + '\\n', encoding='utf-8')\n    env = dict(os.environ, PYTHONPATH='governance')\n    p = subprocess.run([sys.executable, '-m', 'governance', 'replay', '--round', str(ev), '--json'], text=True, capture_output=True, env=env, check=False)\n    assert p.returncode == 0, (p.returncode, p.stderr)\n    out = json.loads(p.stdout)\n    assert out['action'] == 'ESCALATE' and out['latched_hard_breaker'] is True and out['advice']['exit_class'] == 'FATAL', out\nprint('ok')"
+      ]
+    },
+    {
+      "id": "example_fix_loop_l0_short_circuit_l1",
+      "phase": "phase2a",
+      "category": "fix_loop",
+      "description": "fix_loop short-circuits L1 gates when L0 gate fails or emits ESCALATE verdict",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import json, pathlib, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as td:\n    run_dir = pathlib.Path(td) / 'run'\n    marker = pathlib.Path(td) / 'l1_should_not_run.txt'\n    l0 = f'{sys.executable} -c \"import sys; sys.exit(1)\"'\n    l1 = f\"{sys.executable} -c \\\"open({str(marker)!r}, 'w').write('ran')\\\"\"\n    p = subprocess.run([sys.executable, 'capabilities/scripts/fix_loop.py', '--run-id', 'b-sc', '--task-id', 'T-2', '--repo', 'my-env', '--run-dir', str(run_dir), '--l0-gate', f'lint={l0}', '--l1-gate', f'unit={l1}', '--no-kanban', '--json'], text=True, capture_output=True, check=False)\n    assert p.returncode == 1, (p.returncode, p.stdout, p.stderr)\n    out = json.loads(p.stdout)\n    assert out['l0_short_circuited'] is True and not marker.exists(), out\nprint('ok')"
+      ]
+    },
+    {
+      "id": "example_kanban_one_way_non_downgrade",
+      "phase": "phase2a",
+      "category": "kanban",
+      "description": "kanban_cli refuses to downgrade a one_way card back to two_way during triage",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import json, pathlib, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as td:\n    store = pathlib.Path(td) / 'cards.jsonl'\n    s = subprocess.run([sys.executable, 'capabilities/scripts/kanban_cli.py', '--store', str(store), 'submit', '--task-id', 'T-OW', '--title', 'one way op', '--repo', 'my-app', '--category', 'hardening', '--door-tier', 'one_way', '--json'], text=True, capture_output=True, check=False)\n    assert s.returncode == 0, s.stderr\n    cid = json.loads(s.stdout)['card_id']\n    t = subprocess.run([sys.executable, 'capabilities/scripts/kanban_cli.py', '--store', str(store), 'triage', '--card-id', cid, '--door-tier', 'two_way', '--json'], text=True, capture_output=True, check=False)\n    assert t.returncode == 2, f'expected downgrade reject rc=2, got {t.returncode}: {t.stdout}'\nprint('ok')"
+      ]
+    },
+    {
+      "id": "example_arch_audit_test_exclusion",
+      "phase": "phase2a",
+      "category": "arch_audit",
+      "description": "arch_audit_probe excludes test files from production churn metrics while keeping production source files",
+      "expected_exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import sys; sys.path.insert(0, 'capabilities/scripts')\nimport arch_audit_probe as aap\npats = list(aap.DEFAULT_TEST_PATTERNS)\nassert aap.matches_any_pattern('pkg/service/handler_test.go', pats) is True\nassert aap.matches_any_pattern('pkg/service/handler.go', pats) is False\nprint('ok')"
+      ]
+    }
+  ]
+}

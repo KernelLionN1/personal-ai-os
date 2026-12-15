@@ -1,7 +1,8 @@
-# Personal AI OS 2.0 · 三层轻量核心与独立侧边治理蓝图
+# Personal AI OS 3.0 · 四平面轻量自循环架构与独立侧边治理蓝图
 
-> **定位声明**：本仓库是一份**轻量级个人 AI 研发工作区架构蓝图与可复刻模板**（Architecture Blueprint & Starter Templates），**不是**重型 Agent（智能体）替代框架、后台调度平台或容器编排系统。
-> 核心理念：**三层轻量核心 + 独立侧边治理包（Sidecar `governance/`）+ Orca 原生运行态 + 统一 `exit_codes.json` 单一真值源 + 多 Agent 参谋长范式**。微观代码推理 100% 留给原生编码客户端，外层仅做确定性装配、毫秒级无状态门禁与可拔除只读治理。
+> **定位声明**：本仓库是一份**轻量级个人 AI 研发工作区架构蓝图与可复刻模板**（Architecture Blueprint & Starter Templates），**不是**重型 Agent（智能体）替代框架、后台常驻调度平台或容器编排系统。
+> **双顶层目标**：**① 减少人类注意力税（Human Attention Tax）** + **② 构建 AI-Native 自循环（Self-Looping System）**。
+> 核心理念：**四平面架构 + `lead`（≤ 1.5 KB）四角色写域分权 + Orca 原生运行态与统一 `~/ws/logs/` + `exit_codes.json` 单一真值源 + 独立侧边治理包（Sidecar `governance/`）**。微观代码推理 100% 留给原生编码客户端，外层仅做确定性装配、秒级 L0 门禁短路、三道熔断、4 列看板抽查与 `/correct` 机械硬闭环。
 
 ---
 
@@ -9,45 +10,70 @@
 
 ![Personal AI OS Architecture](diagrams/architecture.svg)
 
-> 交互式活文档画布见 [diagrams/architecture-workbench.canvas](diagrams/architecture-workbench.canvas)（标准 JSON Canvas 格式，支持 Obsidian 直接打开）。
+> 3.0 交互式活文档画布见 [diagrams/architecture-workbench.canvas](diagrams/architecture-workbench.canvas)（标准 JSON Canvas 格式，支持 Obsidian 直接打开），完整 3.0 架构总案见 [docs/05-personal-ai-os-3.0-architecture.md](docs/05-personal-ai-os-3.0-architecture.md)。
+
+### 四平面一览
+
+| 平面 | 核心定位 | 关键组件与机制 |
+| --- | --- | --- |
+| **Plane 0 · 外循环接入面** | 按事件调用的多源工单入口（远期 Backlog，无常驻/无 DB） | `IssueEnvelope/v1` + 5 重零信任防线（验签防重放、白名单屏蔽 Bot 自激、幂等去重、`<untrusted_data>` 隔离、服务端查 `workspace.yaml` 定仓定域），改码默认停 `needs_hitl` 审批闸。 |
+| **Plane 1 · 控制面与策略路由** | 意图对齐、拆票定级、写域分权与风险分门 | `lead`（精简原 `chief-of-staff` 至 ≤ 1.5 KB）+ Orca 原生 Worktree（工作树）隔离 + 同源 9 键 `contract.json` + `verify_router.py` 四档路由。 |
+| **Plane 2 · 执行、验证与熔断面** | 工程重心向验证、环境约束与熔断倾斜（35/65 杠杆比喻） | `coder` / `distiller` + `git_guard.py` → `fix_loop`（L0 秒级零 Token 短路 `2.4s–24s` → L1 异构只读审查 → L2 `governance replay` 三道熔断 + 外部锁存 `ESCALATE`）。 |
+| **Plane 3 · 硬闭环、看板与运维面** | 减少人工监工与防同类错误复发 | 4 列交付看板（`kanban_cli` + 3 行确定性决策头 + `harness-console` 受控本地拍板）+ `/correct` 五门禁硬闭环（`correct_cli`）+ 主动架构体检（`arch_audit_probe`）+ 12 题回归基准（`bench_runner`）+ 确定性运维核（`ops_probes`）。 |
 
 ---
 
-## 多 Agent 参谋长体系（当前参考基线，不限固定数量）
+## 四角色写域分权与四端诚实矩阵
 
-以 `chief-of-staff`（参谋长）为统一总控入口，下方专职 Agent 池按业务域与演进需要**动态扩展或收口**（不预设硬性数量上限）；以下为当前编码与知识工作流的参考基线：
+### 四角色写域分权
 
-| 角色 | 类型 | 职责与执行边界 |
+原 `chief-of-staff` 精简为 **`lead`（≤ 1.5 KB）**，全体系收敛为四角色清晰写域（`AIHUB_WRITE_DOMAIN`）：
+
+| 角色 / Profile | 写域边界 | 职责与执行边界 |
 | --- | --- | --- |
-| **`chief-of-staff`** | 主控参谋长（Layer 3） | 遵循 Poteto 范式：面向人类对齐意图、收敛方案与计划，动态分批派发 Subagent / Orca Worker 并通过机器门禁把关合并；**严禁直接修改业务源码与测试**。 |
-| **`coder`** | 写路径执行者（Layer 2） | 全栈功能实现与评审返修；按 Red→Green TDD（测试驱动开发）垂直切片落地，按需通过 `aihub brief --skill` 挂接栈技能。 |
-| **`code-reviewer`** | 唯一研发只读评估基座（Layer 2） | 默认单叶子执行 Spec（需求规格）+ Standards（编码规范）双轴评审；按需动态挂载 `--skill code-audit`（结合 **`ub-mode` 三 CLI：`dryer` 查重 / `crapper` 复杂度覆盖热点 / `mutator` 隔离变异测试** 与 `run_ub_diff.py` 做深度体检与反例猎手）或 `--skill live-verify-gate`（无 Mock 实机验真）。 |
-| **`content-distiller`** | 多媒介知识沉淀执行者（Layer 2） | 统一拆解书籍、视频、长文与剪藏，遵循 Three-Zone Vault 写前门禁沉淀至 `~/ws/localStore/`。 |
-| **`janitor`** | 后台只读打杂（Layer 2） | `janitor_agent.py` + `janitor_jobs/` 驱动低频定时整理（剪藏摘要、周报、上游雷达）；严格只读业务仓，产物单向投递至 `dailyStore/` 收件区或 `~/ws/scratch/`，绝不自动改代码。 |
+| **`lead`** | `lead_orch`（严禁写业务源码/测试或 `llm_wiki/`） | 面向人类对齐意图、收敛计划、稀疏指针派单、读机械门禁与熔断裁决、看板 `triage` 归类与收口。 |
+| **`coder`** | `code_repo`（仅业务 Git 仓库，禁写 `~/ws/localStore`） | 按 Red→Green TDD（测试驱动开发）垂直切片实现与定向最小返修，按需通过 `aihub brief --skill` 挂接栈技能。 |
+| **`distiller`** | `vault_distill`（仅 `~/ws/localStore`，禁碰业务仓与覆写人类手记） | 多媒介内容拆解与知识沉淀，写前强过 `aihub vault check-write` 门禁。 |
+| **`reviewer`** | `read_only`（物理只读） | 唯一研发只读评估基座，按 `verify_router.py` 并行扇出双轴审查、`code-audit`（结合 `dryer` / `crapper` / `mutator` 与 `run_ub_diff`）或 `live-verify-gate`。 |
+
+### 四端真实物理强制力（诚实标注 `enforced | advisory`）
+
+| 客户端 | 强制力 | 安全约束与现实边界 |
+| --- | --- | --- |
+| **Claude Code** | `enforced` | 顶层 `--agent lead` 生效 `Agent(coder, reviewer, distiller)`（禁嵌套派生），**严禁通配 `Bash(orca *)`**；`reviewer` 禁写工具 + `PreToolUse` `git_guard.py`。 |
+| **Codex** | `enforced` | `reviewer` 强锁 `sandbox_mode = "read-only"`；`lead` 保持 `workspace-write` + `git-safety.rules`（不可设 `read-only`，否则阻断 Orca IPC）。 |
+| **Antigravity** | `advisory` | `git_guard.py` 挂 `PreToolUse`，角色工具白名单为建议态，事后须过 `scope_guard.py`。 |
+| **Cursor** | `advisory` | 原生无子代理工具白名单且不覆写 `.cursor/hooks.json`（保护 Orca 状态）；**严禁 Cursor 单独承担单向门审批或自审自合**。 |
 
 ---
 
-## 6 个自研 CLI 与按需体检工具
+## 3.0 核心 CLI 与工具链
 
-核心自研 CLI 统一遵循 `--json` 确定性契约与 `exit_codes.json`（5 个 `~/.local/bin/` CLI + 1 个侧边 `governance` CLI；另有 Layer 2 只读控制台 `harness-console` 与 `ub-mode` 第三方体检三 CLI `dryer` / `crapper` / `mutator`）：
+所有门禁与运行态工具统一遵循 `--json` 确定性契约与 `exit_codes.json` 单一真值源；所有本机运行态日志、看板、执行快照与私有凭证统一归口至 **`~/ws/logs/`**（替代历史分散的 `~/ws/scratch/`）：
 
-| CLI | 所在层 | 核心职责 |
+| 工具 / CLI | 所属平面 | 核心职责 |
 | --- | --- | --- |
-| **`aihub`** | Layer 1 | 多端 Skill / Agent / MCP 同步（`sync`）、外部收编（`import`）、健康体检（`doctor`）、全景索引（`manifest`）、契约派单编译（`brief`）、知识库写前门禁（`vault`）与只读审计（`audit`）。 |
-| **`ai-context`** | Layer 1 | 跨 Worktree 自动溯源主仓，按当前目录与任务查询有序、限量冷启动上下文，替代全盘递归扫描。 |
-| **`ai-memory`** | Layer 1 | 任务结束高信号记忆复盘与候选审查（`importance >= 4`），隔离日常对话与核心规则写权限。 |
-| **`mcp-call`** | Layer 1 | 低频外部 MCP 按需单次拉起与调用桥接（`servers` / `tools` / `call`），避免常驻进程撑爆上下文。 |
-| **`ai-html`** | Layer 1 | 指定里程碑节点的只读 HTML 可视化报告生成器。 |
-| **`governance`** | 侧边独立包 | 独立只读侧边治理 CLI（`python3 -m governance diagnose / docs-check`），负责退出码归一化、三道熔断器、五层纠偏分流与文档周更防脱节体检。 |
+| **`aihub`** | Plane 1 / 资产 | 多端 Skill / Agent / MCP 同步（含 `enforced \| advisory` 标注）、外部收编（`import`）、健康体检（`doctor`）、索引（`manifest`）、派单编译（`brief`）与知识库写前门禁（`vault`）。 |
+| **`ai-context`** | Plane 1 / 资产 | 跨 Worktree 自动溯源主仓，按目录与任务查询有序、限量冷启动上下文，替代全盘递归扫描。 |
+| **`mcp-call`** / **`ai-html`** / **`ai-memory`** | Plane 1 / 资产 | `mcp-call` 按需单次拉起低频外部 MCP（失效关闭）；`ai-html` 生成只读 HTML 报告；`ai-memory` 在 3.0 降级为 **14 天 TTL（缓存有效期）** L5 轻备忘。 |
+| **`fix_loop`** | Plane 2 / 验证熔断 | 自动化 Review & Fix 状态机：L0 秒级零 Token 短路 → L1 异构审查 → L2 侧边熔断定向返修，外部锁存全部 `ESCALATE` 并双通道落看板。 |
+| **`step_manifest`** | Plane 2 / 证据 | 在 `~/ws/logs/runs/<run_id>/steps/` 生成脱敏不可变步骤快照与 `manifest.json`（含 `sha256` 与阶段耗时），核心 CLI 支持 `--schema` 自发现。 |
+| **`governance`** | 独立侧边包 | 纯 Python 标准库只读侧边治理 CLI（`python3 -m governance replay / diagnose / docs-check / eval`），负责退出码归一化、三道熔断器、五层纠偏与文档防脱节体检。 |
+| **`kanban_cli`** | Plane 3 / 看板 | 4 列交付看板（`~/ws/logs/kanban/cards.jsonl`）：`submit` / `triage` / `sync-runs` / `sample` / `approve` / `decide` / `batch-archive`，强制 3 行确定性决策头，单向门禁止降级与跳过审批。 |
+| **`correct_cli`** | Plane 3 / 硬闭环 | `/correct` L1–L2 五门禁机械销账（红灯复现 → 单测/`ast-grep` 绿灯 → 合法反例零误报 → 门禁链实测命中 → 独立复核与原子 Commit），禁止仅落 L5 备忘敷衍收口。 |
+| **`arch_audit_probe`** | Plane 3 / 体检 | 按仓 opt-in 的主动架构体检探针（`probes.yaml`），`--first-parent --no-merges` 统计生产源码 churn 与热点文件，单仓去重 + 冷却期 + 无头只读诊断投递 `needs_hitl` 提案。 |
+| **`bench_runner`** | Plane 3 / 回归 | 12 题本机零副作用回归基准（`harness-bench.json`，总耗时 `< 5s`），改核心 Harness/Skill/Prompt 或换模型时按需运行，仅退化时冒泡上看板。 |
+| **`ops_probes`** | Plane 3 / 运维 | 从原 `janitor` 抽离的确定性运维探针核（无 LLM、支持 `--dry-run`），检查脏仓、过期 Worktree、工具链与游标，输出 `~/ws/logs/ops_probes.json`。 |
+| **`harness-console`** | Plane 3 / 观测台 | 本机只读优先工作台（`127.0.0.1:8787`），提供 4 列交付看板、受控本地拍板（`-enable-kanban-actions` + 随机 CSRF Token）、注意力税与四项反向护栏、资产盘点（30d 降级 / 90d 退役）与最近会话轻索引。 |
 
 ---
 
 ## 锁死「永不突变重型」的 4 条硬红线
 
-1. **动态双轨、日常零拦截**：常规单会话任务保持原生 Agent 直跑，不强插必经外部 Planner（规划器）或重型编排引擎；仅在跨边界、多模块并行、独立评审或高风险改动时按需切入参谋长编排与机器门禁。
-2. **核心极薄 + 治理侧边解耦**：`capabilities/scripts/` 严禁 `import governance`，严禁新建后台常驻调度守护进程或数据库；`governance/` 作为独立只读侧边包，可随时黑盒拔除而不影响三层核心运行。
-3. **单一真值源与 Git 原子回退**：所有门禁退出码统一对齐 `exit_codes.json`；任何治理规则或策略升级必须落在单次独立 Git 提交，回滚即标准 `git revert`，外部副作用永远走 HITL（人在回路）。
-4. **安全边界诚实**：`scope_guard` / `git_guard` / `receipt_check` 属于**本地仓级防误操作与事后审计护栏，不等同于 OS（操作系统）强隔离沙箱**——无法隔离仓外文件读写、凭证读取或外网请求；未过独立隔离验证前，严禁无人值守自动修改业务仓或自动合入主干。
+1. **轨道 A 日常直跑、零拦截**：常规单会话任务保持原生 Agent 直跑，零契约、零中间文件；仅在跨 Worktree 派单、多模块并行、独立评审或高风险改动时切入四平面自动化流程（轨道 B）。
+2. **无常驻守护进程 / 无数据库 + 统一 `~/ws/logs/`**：单机运行态 100% 交由 Orca 原生承载，控制器均为按事件调用的薄 CLI + 本地原子 JSONL，统一落盘 `~/ws/logs/`（`runs/`、`kanban/`、`tmp/`、`secrets/` 700）。
+3. **侧边治理零反向依赖 + 原子回退**：`capabilities/` 与 `governance/` 双向零静态 `import`（由 AST 边界单测锁死），可随时黑盒拔除；任何策略/规则升级落在独立原子 Git Commit，回滚即 `git revert`。
+4. **安全边界诚实 + 外部副作用永远 HITL（人在回路）**：本地 `git_guard` / `scope_guard` 属于仓级护栏，**不等同于 OS（操作系统）强隔离沙箱**；一切远端推送（`git push`）、远端合入、外部回写、迁移与删功能永远由人类逐项显式审批。
 
 ---
 
@@ -55,18 +81,19 @@
 
 ```text
 personal-ai-os/
-├── README.md                                          # 本文件：全景总览、多 Agent 参谋长、CLI 与快速上手
+├── README.md                                          # 本文件：Personal AI OS 3.0 全景总览、四平面与快速上手
 ├── LICENSE                                            # MIT License
 ├── .githooks/
 │   └── pre-push                                       # 推送前通用脱敏防呆门禁（支持本机私有黑名单）
 ├── diagrams/
 │   ├── architecture.svg                               # 宽屏矢量架构全景图（深浅色自适应）
-│   └── architecture-workbench.canvas                  # JSON Canvas 活文档工作台（三层 + 侧边治理 + 熔断流）
-├── docs/                                              # 最新架构蓝图分册（只读脱敏派生）
-│   ├── 00-architecture-overview.md                    # 00 · 三层核心 + 侧边治理 SPI + Orca 运行态总览
+│   └── architecture-workbench.canvas                  # 3.0 JSON Canvas 活文档工作台（四平面 + 三道熔断 + 4 列看板）
+├── docs/                                              # 架构蓝图分册（只读脱敏派生）
+│   ├── 05-personal-ai-os-3.0-architecture.md          # 05 · Personal AI OS 3.0 架构总案与自循环蓝图（推荐首选）
+│   ├── 00-architecture-overview.md                    # 00 · 2.0 三层核心基线 + 3.0 升级指引
 │   ├── 01-layer1-asset-block.md                       # 01 · Layer 1 静态资产块（0 执行态与 exit_codes.json）
-│   ├── 02-layer2-execution-block.md                   # 02 · Layer 2 执行宿主、毫秒级无状态门禁与 janitor
-│   ├── 03-layer3-chief-of-staff-and-orchestration.md  # 03 · Layer 3 参谋长总控与动态分批编排（退役状态机）
+│   ├── 02-layer2-execution-block.md                   # 02 · Layer 2 执行宿主、毫秒级无状态门禁与运维核
+│   ├── 03-layer3-chief-of-staff-and-orchestration.md  # 03 · Layer 3 总控与动态分批编排（退役状态机）
 │   └── 04-sidecar-governance-and-exit-codes.md        # 04 · 独立侧边治理包、三道熔断器、五层纠偏与 docs-check
 ├── bootstrap/                                         # 跨机声明式复刻脚手架（Homebrew + sops/age）
 │   ├── README.md                                      # 新机初始化指南、三步复刻与 5 步验收门禁
@@ -77,7 +104,9 @@ personal-ai-os/
 │   └── lock.json.example                              # 多仓同步版本锁占位模板
 └── templates/                                         # 最小可复制静态样例
     ├── AGENTS.md.example                              # ≤ 2 KB 全局薄路由入口模板
-    ├── exit_codes.example.json                        # 统一退出码单一真值源模板
+    ├── exit_codes.example.json                        # 3.0 统一退出码单一真值源模板（含全量 cli_overrides）
+    ├── probes.example.yaml                            # 主动架构体检探针按仓 opt-in 配置模板（纯 stdlib 可解析）
+    ├── harness-bench.example.json                     # 12 题本机回归基准套件模板（aios.bench.suite/v1）
     ├── contract.coding.json                           # 同源 9 键编码派单契约模板
     ├── contract.readonly.json                         # 同源 9 键只读评审契约模板
     ├── ast-grep-rule.example.yml                      # warning -> error 灰度规则示例
@@ -88,12 +117,14 @@ personal-ai-os/
 
 ## 快速上手路径
 
-### 1. 按顺序通读架构蓝图（10 分钟）
-- [00 · 架构总览（三层核心 + 侧边治理 + Orca 运行态）](docs/00-architecture-overview.md)
-- [01 · Layer 1 静态资产块（0 执行态与 `exit_codes.json`）](docs/01-layer1-asset-block.md)
-- [02 · Layer 2 执行宿主、毫秒级无状态门禁与 `janitor`](docs/02-layer2-execution-block.md)
-- [03 · Layer 3 参谋长总控与动态分批编排](docs/03-layer3-chief-of-staff-and-orchestration.md)
-- [04 · 独立侧边治理包、三道熔断器与五层纠偏](docs/04-sidecar-governance-and-exit-codes.md)
+### 1. 通读架构蓝图（10 分钟）
+- **优先阅读**：[05 · Personal AI OS 3.0 架构总案与自循环蓝图](docs/05-personal-ai-os-3.0-architecture.md)
+- **基础分层参考**：
+  - [00 · 架构总览（2.0 基线 + 3.0 升级指引）](docs/00-architecture-overview.md)
+  - [01 · Layer 1 静态资产块（0 执行态与 `exit_codes.json`）](docs/01-layer1-asset-block.md)
+  - [02 · Layer 2 执行宿主与毫秒级无状态门禁](docs/02-layer2-execution-block.md)
+  - [03 · Layer 3 总控与动态分批编排](docs/03-layer3-chief-of-staff-and-orchestration.md)
+  - [04 · 独立侧边治理包、三道熔断器与五层纠偏](docs/04-sidecar-governance-and-exit-codes.md)
 
 ### 2. 启用推送前脱敏防呆门禁
 ```bash
@@ -109,10 +140,12 @@ mkdir -p "$HOME/.config/ai-os-export"
    ./bootstrap/bootstrap.sh --help
    ./bootstrap/bootstrap.sh --dry-run --workspace --tools
    ```
-3. 将 [templates/AGENTS.md.example](templates/AGENTS.md.example) 精简定制为你的全局薄路由入口（严格控制在 `≤ 2 KB`）；
-4. 复制 [templates/exit_codes.example.json](templates/exit_codes.example.json) 作为本机门禁与侧边治理包共用的退出码单一真值源；
-5. 跨边界派单或独立评审时，复制 [templates/contract.coding.json](templates/contract.coding.json) 或 [templates/contract.readonly.json](templates/contract.readonly.json) 作为派单与 `scope_guard` 同源契约；
-6. 当同类工程痛点真实重复 `≥ 2` 次时，参考 [templates/ast-grep-rule.example.yml](templates/ast-grep-rule.example.yml) 以 `warning -> error` 灰度方式固化为确定性规则。
+3. 创建统一本机运行态目录：`mkdir -p ~/ws/logs/{runs,kanban,tmp,secrets} && chmod 700 ~/ws/logs/secrets`；
+4. 将 [templates/AGENTS.md.example](templates/AGENTS.md.example) 精简定制为全局薄路由入口（`≤ 2 KB`），并将主控 `lead` 提示词控制在 `≤ 1.5 KB`；
+5. 复制 [templates/exit_codes.example.json](templates/exit_codes.example.json) 作为门禁与侧边 `governance/` 共用的退出码单一真值源；
+6. 复制 [templates/probes.example.yaml](templates/probes.example.yaml) 与 [templates/harness-bench.example.json](templates/harness-bench.example.json)，按需启用主动架构体检探针与本机回归基准；
+7. 跨边界派单或独立评审时，复制 [templates/contract.coding.json](templates/contract.coding.json) 或 [templates/contract.readonly.json](templates/contract.readonly.json) 作为派单与 `scope_guard` 同源契约；
+8. 当同类工程痛点重复出现时，走 `/correct` 五门禁机械闭环，参考 [templates/ast-grep-rule.example.yml](templates/ast-grep-rule.example.yml) 以 `warning -> error` 灰度固化为确定性规则。
 
 ---
 

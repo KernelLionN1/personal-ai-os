@@ -27,7 +27,7 @@
       "name": "DEGRADED_OR_INPUT_ERROR",
       "category": "DEGRADED",
       "default_action": "warn_and_fallback",
-      "description": "Subsystem degraded (e.g. missing/failed search backend); governance normalizes this to PREFLIGHT."
+      "description": "Subsystem degraded (e.g. missing/failed search backend) or partial input failure."
     },
     {
       "code": 4,
@@ -50,13 +50,13 @@
         "name": "RECEIPT_GATE_FAILED",
         "category": "FIXABLE",
         "default_action": "fix_receipt_and_retry",
-        "description": "Receipt format or evidence gate failed."
+        "description": "Receipt format or evidence gate failed (gate_passed=false)."
       },
       "2": {
         "name": "MERGE_BLOCKED_OR_INVALID_ARGS",
         "category": "FIXABLE",
         "default_action": "resolve_review_findings_or_fix_args",
-        "description": "Merge blocked on NO_GO/CONDITIONAL_GO or invalid role flags; normalized to FIXABLE for revision."
+        "description": "In governance, receipt_check exit 2 (--fail-on-block on NO_GO/CONDITIONAL_GO or invalid role flags) normalizes to FIXABLE."
       }
     },
     "verify_router": {
@@ -78,19 +78,19 @@
         "name": "LIVE_SMOKE_FAIL",
         "category": "FIXABLE",
         "default_action": "inspect_logs_fix_and_retry",
-        "description": "Smoke verification failed, timed out, or cleanup/drift failed."
+        "description": "Smoke verification failed, timed out, server crashed mid-smoke, or cleanup/drift failed."
       },
       "2": {
         "name": "LIVE_SERVER_OR_CONFIG_FAIL",
         "category": "FATAL",
         "default_action": "fix_server_startup_or_config",
-        "description": "Managed server failed to start, readiness probe timed out, or invalid configuration."
+        "description": "Managed server failed to start, readiness probe timed out, or invalid configuration / log I/O error."
       },
       "10": {
         "name": "LIVE_PREFLIGHT_BLOCKED",
         "category": "PREFLIGHT",
         "default_action": "emit_live_verify_request",
-        "description": "Preflight blocked (missing env/TCP dependency, sandbox bind denial, or external side effect)."
+        "description": "Preflight blocked (missing env/TCP dependency, sandbox bind denial, or external side effect); emits [LiveVerifyRequest]."
       }
     },
     "aihub_vault": {
@@ -98,13 +98,97 @@
         "name": "VAULT_DENIED_OR_INVALID_INPUT",
         "category": "FATAL",
         "default_action": "block_write_or_fix_input",
-        "description": "Fail-closed vault write denial (outside vault, protected file, duplicate/corrupt wiki meta)."
+        "description": "Fail-closed vault write denial (outside vault, protected file, duplicate/corrupt wiki meta) or invalid search arguments."
       },
       "3": {
         "name": "VAULT_SEARCH_DEGRADED",
         "category": "DEGRADED",
         "default_action": "warn_and_continue_degraded",
-        "description": "Underlying vault search backend missing or exited non-zero."
+        "description": "Underlying vault search backend missing, exited non-zero, or raised an error."
+      }
+    },
+    "run_ub_diff": {
+      "2": {
+        "name": "UB_DIFF_ERROR",
+        "category": "FATAL",
+        "default_action": "inspect_ub_diff_runtime_or_cleanup",
+        "description": "Isolated ub-diff runtime error, baseline test red, timeout, or worktree cleanup failure."
+      },
+      "3": {
+        "name": "FINDINGS",
+        "category": "FIXABLE",
+        "default_action": "fix_findings_and_retry",
+        "description": "Diff-scoped diagnostic (mutator/dryer/crapper) reported actionable findings (e.g. survived mutants)."
+      },
+      "4": {
+        "name": "NEED_COMMIT",
+        "category": "FIXABLE",
+        "default_action": "commit_working_tree_and_retry",
+        "description": "Working tree is dirty; commit changes before running isolated ub-diff."
+      },
+      "5": {
+        "name": "ISOLATION_FAILED",
+        "category": "PREFLIGHT",
+        "default_action": "fix_import_isolation_preflight",
+        "description": "Snapshot import isolation preflight failed; mutated module resolved outside snapshot or probe errored."
+      }
+    },
+    "pre_review_check": {
+      "1": {
+        "name": "PRE_REVIEW_FINDINGS",
+        "category": "FIXABLE",
+        "default_action": "fix_mechanical_findings_and_retry",
+        "description": "Pre-review mechanical guardrail detected error-severity findings (Vue watch, migration collision, ast-grep, or dirty worktree)."
+      },
+      "2": {
+        "name": "PRE_REVIEW_USAGE_OR_CONFIG_ERROR",
+        "category": "FATAL",
+        "default_action": "fix_cli_args_or_config",
+        "description": "Invalid pre_review_check CLI arguments or repository configuration error."
+      }
+    },
+    "scope_guard": {
+      "2": {
+        "name": "SCOPE_VIOLATION",
+        "category": "FATAL",
+        "default_action": "revert_out_of_scope_or_escalate",
+        "description": "Out-of-scope file modification, readonly violation, symlink escape, or invalid scope contract."
+      }
+    },
+    "ctrim": {
+      "1": {
+        "name": "CTRIM_GATE_FAILED",
+        "category": "FIXABLE",
+        "default_action": "fix_comments_or_refs_and_retry",
+        "description": "Comment calibration, broken reference, doc pointer, or AST/search gate failed."
+      },
+      "2": {
+        "name": "CTRIM_USAGE_OR_CONFIG_ERROR",
+        "category": "FATAL",
+        "default_action": "fix_ctrim_args_or_config",
+        "description": "Invalid ctrim CLI arguments or configuration."
+      }
+    },
+    "doctor": {
+      "1": {
+        "name": "DOCTOR_ENV_CHECK_FAILED",
+        "category": "PREFLIGHT",
+        "default_action": "repair_hub_env_and_sync",
+        "description": "AIHub doctor reported environment, symlink, or local configuration failures."
+      }
+    },
+    "affected_tests": {
+      "1": {
+        "name": "AFFECTED_TESTS_FAILED",
+        "category": "FIXABLE",
+        "default_action": "fix_failing_tests_and_retry",
+        "description": "Affected unit tests failed or verify gate detected unmatched/failed test record."
+      },
+      "2": {
+        "name": "AFFECTED_TESTS_USAGE_OR_ENV_ERROR",
+        "category": "FATAL",
+        "default_action": "fix_test_invocation_or_env",
+        "description": "Invalid affected_tests arguments, missing base ref, or pytest collection/usage error."
       }
     }
   }

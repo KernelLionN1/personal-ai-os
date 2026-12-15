@@ -1,0 +1,85 @@
+{
+  "schema": "aios.probes.arch_audit/v1",
+  "defaults": {
+    "min_prod_commits": 5,
+    "min_prod_insertions": 300,
+    "hotspot_file_churn": 150,
+    "hotspot_top_n": 5,
+    "max_interval_days": 14,
+    "cooldown_days": 7
+  },
+  "repos": {
+    "my-app": {
+      "enabled": true,
+      "path": "~/ws/project/my-app",
+      "ref": "origin/dev",
+      "prod_prefixes": [
+        "src/",
+        "app/",
+        "scripts/"
+      ],
+      "exclude_patterns": [
+        "docs/",
+        "tests/",
+        "*.lock",
+        "*.json",
+        "*.md",
+        "uv.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "poetry.lock",
+        "__pycache__/",
+        "*.pyc",
+        "dist/",
+        "build/",
+        "node_modules/"
+      ],
+      "test_patterns": [
+        "tests/",
+        "test_*.py",
+        "*_test.py",
+        "*_test.go",
+        "*.test.ts",
+        "*.spec.ts",
+        "*.test.js",
+        "*.spec.js"
+      ]
+    },
+    "my-env": {
+      "enabled": true,
+      "path": "~/ws/env",
+      "ref": "main",
+      "prod_prefixes": [
+        "capabilities/scripts/",
+        "governance/governance/",
+        "projects/_shared/harness-console/"
+      ],
+      "exclude_patterns": [
+        "docs/",
+        "tests/",
+        "capabilities/tests/",
+        "governance/tests/",
+        ".scratch/",
+        "*.lock",
+        "*.json",
+        "*.md",
+        "__pycache__/",
+        "*.pyc",
+        "dist/",
+        "build/",
+        "node_modules/"
+      ],
+      "test_patterns": [
+        "tests/",
+        "capabilities/tests/",
+        "governance/tests/",
+        "test_*.py",
+        "*_test.py",
+        "*_test.go",
+        "*.test.ts",
+        "*.spec.ts"
+      ]
+    }
+  }
+}
