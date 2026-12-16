@@ -20,11 +20,13 @@
 ## 二、事前毫秒级无状态护栏：`git_guard.py`
 
 - **全局唯一真源**：`~/ws/env/capabilities/scripts/hooks/git_guard.py`（严禁在业务仓或工厂目录保留重复副本）。
-- **多端挂载**：统一挂入 Antigravity `hooks.json` 与 Claude Code `settings.json`（带存在性兜底），Codex 独立软链 `git-safety.rules`。
+- **多端挂载**：统一挂入 Antigravity `hooks.json` 与 Claude Code `settings.json`（带存在性兜底），Codex 独立软链 `git-safety.rules`（**不共用 `git_guard.py`**）。
 - **无状态 `Fail-Closed` 拦截**：
   - 拦截危险 Git 写操作（强制推送、破坏性重置等）与业务仓残留 `.ai/factory` 脑裂；
+  - **Orca AGY 默认顶层主控写域门禁（仅拦文件写入）**：在 Orca AGY 运行态下，顶层用户直发会话默认套用 `lead_orch` 写域（可用 `AIHUB_DEFAULT_LEAD_ORCH=0` 显式关闭），保留只读查证与普通 Git 命令（仍保留高危 Git 拦截），**仅拦截文件写入**；仅放行本项目统一派单目录 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与经 `transcriptPath` 三要件（末段匹配 `conversationId`、无软链且含真实常规 `transcriptPath`）核实的本会话 `artifactDirectoryPath`；对 `.system_generated` 与 `transcriptPath`（如 `transcript.jsonl` 及其父级）施加硬保护防自篡改；经核实的 AGY Subagent（子智能体）与 Orca Dispatched Worker（受派工作节点）自动豁免默认写域；
+  - **统一派单目录拒旧（`lead_orch` 写域）**：在 `lead_orch` 写域下复用 `workspace_lib.py` 单一深模块校验写入路径，显式拒写已归档只读的 `<repo>/.ai/runs/dispatch/`（与 `aihub brief --out` 拒旧规则一致；`code_repo` 写域未加此拦截），同时拦截软链、项目根平铺、跨项目越界与 `..` 目录穿越；
   - 遇到损坏 JSON、畸形未闭合引号或解析异常一律拒绝放行；
-  - 注入 `AIHUB_READONLY=1` 进入只读评审模式时，拦截一切变更工作树的 Git 命令；若脱敏审计日志（`~/ws/scratch/logs/hook_audit.jsonl`）写入失败亦直接 `deny`，绝不静默降级放行。
+  - 注入 `AIHUB_READONLY=1` 进入只读评审模式时，拦截一切变更工作树的 Git 命令；若脱敏审计日志（`~/ws/logs/hook_audit.jsonl`）写入失败亦直接 `deny`，绝不静默降级放行。
 
 ---
 
@@ -36,7 +38,7 @@ Worker 交卷仅代表执行结束，**不等于验收通过**。所有跨边界
 | --- | --- | --- |
 | **`scope_guard.py`** | `projects/<repo>/factory/tools/` | 直读与派单同源的 9 键 `contract.json`（`base_commit` / `allowed_paths` / `readonly`），核查单仓三源 diff、全部未跟踪文件与涉改路径符号链接逃逸；`readonly: true` 时任何 1 字节改动即阻断。 |
 | **`verify_router.py`** | `capabilities/scripts/` | 读取 `projects/<repo>/factory/verify_routes.json`，基于 NUL 分隔 `git diff --name-status -z`（重命名同时评估源与目标）确定性路由至 `docs_only / standard / live / ub / live+ub`，并解析动态模型槽位；工作树未提交且要求 `--require-clean` 时返回 `exit 4`（`NEED_COMMIT`）。 |
-| **`receipt_check.py`** | `capabilities/scripts/` | 收口 `coder` 与唯一研发只读角色 `code-reviewer` 的交卷回执验真；支持 `--expect-audit` 与 `--expect-live`（绑定主控持有的实机报告 `run_id`、`head_sha`、`smoke_cmd` 与 `cleanup_verified`）；`NO_GO`、`CONDITIONAL_GO` 与 `FINDINGS` 统一置 `blocks_merge=true`（`--fail-on-block` 退出码 `2`）。 |
+| **`receipt_check.py`** | `capabilities/scripts/` | 收口 `coder` 与唯一研发只读角色 `code-reviewer`（3.0 收敛为 `reviewer`）的交卷回执验真；支持 `--expect-audit` 与 `--expect-live`（绑定主控持有的实机报告 `run_id`、`head_sha`、`smoke_cmd` 与 `cleanup_verified`）；与 `live_report_verify.py` 共用 `workspace_lib.py` 单一深模块校验派单简报路径，同时支持新根 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与历史 `<repo>/.ai/runs/dispatch/` 只读兼容（防软链、防根平铺、防跨项目与 FIFO（命名管道）阻塞）；`NO_GO`、`CONDITIONAL_GO` 与 `FINDINGS` 统一置 `blocks_merge=true`（`--fail-on-block` 退出码 `2`）。 |
 | **`with_live_service.py`** | `capabilities/scripts/` | 托管无 Mock 实机验真：按动态空闲回环端口拉起本地服务，执行无重定向健康探针与实例身份核验、`0700/0600` `O_NOFOLLOW` 脱敏日志与全进程组（PGID）回收校验；依赖/凭证缺失或外部副作用时以 **`exit 10`（`PREFLIGHT`）** 输出结构化 `[LiveVerifyRequest]` 交由人类拍板，绝不假绿。 |
 | **`run_ub_diff.py` + `ub-mode` 三 CLI** | `capabilities/scripts/` + `upstream/cli/` | 挂载至 `code-reviewer --skill code-audit` 按需深度体检：`dryer`（增量查重）、`crapper`（高复杂度低覆盖热点）、`mutator`（隔离变异测试），配合 `run_ub_diff.py` 在干净 detached worktree / `/tmp` 隔离执行，绝不原地污染工作树，不接入默认自动门禁。 |
 | **`pre_review_check.py`** + 仓权威门禁 | `projects/<repo>/factory/tools/` + 业务仓自带 | 3 秒机械预检（`ast-grep` 规则 `warning/error` + 查重）叠加目标业务仓权威测试门禁（验证 `HEAD` 匹配、工作树干净与受影响测试全过）。 |
@@ -51,20 +53,22 @@ Worker 交卷仅代表执行结束，**不等于验收通过**。所有跨边界
 - **严格只读边界**：
   - 仅承担低频信息整理、剪藏摘要、周报聚合与上游雷达巡检；
   - 对业务代码仓**严格只读**，严禁自动修改源码、严禁自动提交或推送业务分支；
-  - 产出物单向投递至 `~/ws/localStore/dailyStore/` 收件区或 `~/ws/scratch/`，由人类审阅后再决定是否手选晋升至 `llm_wiki/`。
+  - 产出物单向投递至 `~/ws/localStore/dailyStore/` 收件区或 `~/ws/logs/`，由人类审阅后再决定是否手选晋升至 `llm_wiki/`。
 
 ---
 
-## 五、只读观测控制台：`harness-console`
+## 五、只读优先观测控制台：`harness-console`
 
 - **载体**：Go 纯标准库单二进制（源码在 `~/ws/env/projects/_shared/harness-console`，安装至 `~/.local/bin/harness-console`），零外部依赖。
-- **边界约束**：仅监听本机回环 `127.0.0.1:8787`（支持 `-once-json` 单次快照输出），聚合多仓版本锁、`aihub doctor`、脱敏 Hook 审计与 `obsidian://` 深度跳转；**严格只读**，绝不回显明文密钥或完整 shell 命令，不承担审批写库职责。
+- **边界约束**：仅监听本机回环 `127.0.0.1:8787`（支持 `-once-json` 单次快照输出），聚合多仓版本锁、`aihub doctor`、脱敏 Hook 审计与 `obsidian://` 深度跳转；默认严格只读（3.0 看板受控本地拍板须显式开启 `-enable-kanban-actions` 并校验随机 CSRF（跨站请求伪造）Token），绝不回显明文密钥或完整 shell 命令。
+- **统一派单只读索引与窄化预览**：新增 `~/.orca/dispatches/` 两阶段只读索引（Phase 1 仅 `lstat` 校验常规目录/文件、防软链并排序截断前 **120** 条，Phase 2 按需读取前 **16 KB** 提取元数据）与独立窄化 `.md` 预览白名单（仅放行常规 3 层 `<project>/<topic>/<file>.md`）。
 
 ---
 
-## 六、安全边界诚实声明
+## 六、安全边界诚实声明与 Hook 迭代边界
 
-> **本地仓级门禁 ≠ OS（操作系统）强隔离沙箱**
+> **本地仓级门禁 / 应用层 Hook ≠ OS（操作系统）强隔离沙箱**
 
-- `git_guard.py`、`scope_guard.py`、`receipt_check.py` 与 `with_live_service.py` 属于本地防误操作、资源回收与事后审计护栏，**无法隔离**仓外任意路径读写、环境变量/凭据读取或外网访问。
+- `git_guard.py`（含 Orca AGY 默认顶层主控写域门禁）、`scope_guard.py`、`receipt_check.py` 与 `with_live_service.py` 属于应用层防误操作、资源回收与事后审计护栏，**无法隔离**仓外任意路径读写、环境变量/凭据读取或外网访问；Codex 不共用 `git_guard.py`，解释器内联写（如 `python -c`）依赖规则与原生沙箱兜底。
 - 未通过独立 OS / VM 强隔离验证前，严禁无人值守自动修改业务仓或自动合入主干；处理不可信外部仓库或高危脚本时，必须叠加原生客户端沙箱或人工逐步审批。
+- **Hook 迭代防拖长经验（面向二次开发者）**：新增或调整防误 Hook 前先锁死 Threat Model（威胁模型）边界——不把防误 Hook 当 OS 沙箱做无限加固，不在主线陷入偏门 Shell 词法对抗军备竞赛；开发与返修轮仅跑受影响单测，终审再跑全量回归。

@@ -87,7 +87,7 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 
 | 角色 / Profile | 写域边界（`AIHUB_WRITE_DOMAIN`） | 核心职责 |
 | --- | --- | --- |
-| **`lead`**（精简原 `chief-of-staff`） | `lead_orch`（严禁写业务 `src/`/`tests/` 或 `llm_wiki/`） | 意图对齐、拆票、稀疏指针派单、读机械门禁与熔断裁决、看板 `triage` 与收口；系统提示词压至 `≤ 1.5 KB`，移除冗余流程正文。 |
+| **`lead`**（精简原 `chief-of-staff`） | `lead_orch`（仅放行本项目 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与经 `transcriptPath` 三要件核实的本会话 `artifactDirectoryPath`，硬保护 `.system_generated` 与 `transcriptPath`（如 `transcript.jsonl`）并显式拒写归档只读的 `.ai/runs/dispatch/`；严禁写业务 `src/`/`tests/` 或 `llm_wiki/`） | 意图对齐、拆票、稀疏指针派单、读机械门禁与熔断裁决、看板 `triage` 与收口；系统提示词压至 `≤ 1.5 KB`，移除冗余流程正文。 |
 | **`coder`** | `code_repo`（仅业务 Git 仓库，禁写 `~/ws/localStore`） | `Vertical Slice TDD（垂直切片测试驱动开发）` 实现与定向最小返修。 |
 | **`distiller`**（保留独立 Profile） | `vault_distill`（仅 `~/ws/localStore`，禁碰业务代码仓与覆写人类手记） | 多媒介内容拆解与知识沉淀，写前强过 `aihub vault check-write`。 |
 | **`reviewer`**（原 `code-reviewer`） | `read_only`（物理只读） | 唯一研发只读评估基座，按 `verify_router.py` 并行扇出双轴审查、`code-audit` 或 `live-verify-gate`。 |
@@ -99,9 +99,16 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 | 宿主客户端 | 真实强制力 | 关键配置与安全约束 |
 | --- | --- | --- |
 | **Claude Code** | `enforced` | 顶层 `--agent lead` 仅允许派发 `Agent(coder, reviewer, distiller)`（子代理不可嵌套派生），**严禁通配 `Bash(orca *)`**；`reviewer` 配置 `disallowedTools: Write,Edit,MultiEdit,NotebookEdit` + `PreToolUse` `git_guard.py`。 |
-| **Codex** | `enforced` | `reviewer` 强锁 `sandbox_mode = "read-only"`；`lead` **严禁设 `read-only`**（会阻断 Orca IPC 报 `runtime_access_denied`），保持 `workspace-write` + `git-safety.rules`。 |
-| **Antigravity** | `advisory` | `git_guard.py` 挂 `PreToolUse`，角色工具白名单为建议态，事后必须通过 `scope_guard.py` 机械核查。 |
+| **Codex** | `enforced` | `reviewer` 强锁 `sandbox_mode = "read-only"`；`lead` **严禁设 `read-only`**（会阻断 Orca IPC 报 `runtime_access_denied`），保持 `workspace-write` + `git-safety.rules`（不共用 `git_guard.py`）。 |
+| **Antigravity** | `advisory` | `PreToolUse` 挂载 `git_guard.py`；在 Orca AGY 运行态下对顶层用户直发会话默认启用 `lead_orch` 写域门禁（**仅拦文件写入**，经核实 Subagent / Orca Worker 自动豁免），角色工具白名单仍为建议态，事后必须通过 `scope_guard.py` 机械核查。 |
 | **Cursor** | `advisory` | 原生无子代理工具白名单，且不覆写 `.cursor/hooks.json`（保护 Orca 状态）；**严禁 Cursor 单独承担单向门审批或自审自合**。 |
+
+**Orca AGY 默认顶层主控写域门禁与诚实边界**：
+
+- **仅拦文件写入、保留只读查证**：Orca AGY 用户直发顶层会话默认视作 `lead`（`lead_orch`），保留只读工具查证与普通 Git 命令（仍保留高危 Git 拦截），**仅拦截文件写入**，引导源码、测试、文档与知识库写入交由 Subagent（子智能体）或 Orca Dispatched Worker（受派工作节点）执行；
+- **严格核实的双写白名单 + 信任锚点硬保护**：`lead_orch` 仅放行本项目统一派单目录 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与经 `transcriptPath` 三要件（`artifactDirectoryPath` 末段匹配 `conversationId`、路径无软链且其内存在真实常规 `transcriptPath` 文件）Fail-Closed 核实的本会话 `artifactDirectoryPath`，并对 `.system_generated` 与 `transcriptPath`（如 `transcript.jsonl` 及其父级，兼容 APFS 大小写不敏感）施加硬保护，防止会话自我篡改豁免凭据；
+- **受派会话自动豁免**：经核实的 AGY Subagent 与 Orca Dispatched Worker 自动豁免默认 `lead_orch` 写域，按受派角色写域执行；
+- **诚实安全边界**：该机制属于**应用层 Hook（钩子）防误护栏**，**不等同于 OS（操作系统）沙箱**；Codex 端不共用 `git_guard.py`（依赖自身 `sandbox_mode` 与 `git-safety.rules`）；解释器内联写（如 `python -c` / `node -e`）依赖项目规则与原生沙箱兜底，不在 Hook 主线陷入词法对抗。
 
 ---
 
@@ -154,6 +161,18 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 - **资产生命周期盘点与最近会话轻索引（`harness-console`）**：
   - 资产面板分 Tab 展示 `Skills / Agents / Rules / MCP / Prompts / Projects`（分页 `≤ 30` 条），标注「常用（30d ≥ 3）/ 偶用（1–2）/ 闲置（0）」，执行 **Skill / 低频 MCP / 高频复用 Prompt 30 天未用降级、90 天未用退役归档至 `archive/`**（Agent 保持 `≤ 5` 扁平常驻）。
   - 轻量「最近会话」只读索引 Tab 仅索引各客户端 7–14 天活跃会话元数据（时间/端/仓库/首句主题 + 路径与 `resume` 命令复制），不搬运原始全文；仅被看板引用或显式 `/handoff` 留永久指针。
+  - **统一派单只读索引与独立窄化预览（`~/.orca/dispatches/`）**：采用两阶段只读扫描——Phase 1 仅 `lstat` 校验真实目录/常规文件、剔除软链并保留全局计数，按修改时间排序截断前 **120** 条；Phase 2 仅对保留条目按需读取前 **16 KB** 提取 `dispatch_id` 与标题；预览端点（`/api/file-preview`）的独立窄化白名单（仅放行常规 3 层 `.md`，即 `<project>/<topic>/<file>.md`）拒绝软链、隐藏路径与目录穿越。
+
+### 4.6 统一派单目录收口与项目冷启动防漏链
+
+- **统一派单目录（`~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/<id>.md`）**：
+  - 正式替代历史上分散在各业务仓的 `<repo>/.ai/runs/dispatch/`，后者保留为**只读历史归档**；
+  - **写入口硬拒旧**：`git_guard.py`（`lead_orch` 写域下）与 `aihub brief --out` 统一调用 `workspace_lib.py` 单一深模块校验落入新派单根的路径并**显式拒写旧目录**（`code_repo` 写域未加此拦截），同步拦截软链、项目根平铺、跨项目越界与 `..` 目录穿越，杜绝 AI 混放；
+  - **读校验双兼容**：`receipt_check.py` 与 `live_report_verify.py` 通过 `workspace_lib.py` 同时支持新根校验与历史 `<repo>/.ai/runs/dispatch/` 只读兼容，并以非阻塞常规文件校验防止 FIFO（命名管道）读卡死。
+- **项目冷启动上下文防漏链（`ai-context` + 全局 `AGENTS.md` + 一级 `ARCHITECTURE.md`）**：
+  - `ai-context`（`context_loader.py`）跨 Worktree 自动溯源主仓后，优先自动将当前仓根目录 `AGENTS.md`（`project-agents`）、`docs/ai-context/README.md`（`project-ai-context`）与 `docs/ai-context/ARCHITECTURE.md`（`project-architecture`）纳入受限输出，解决跨目录/跨端启动漏读项目规范的问题；
+  - 全局薄入口 `AGENTS.md`（模板见 [templates/AGENTS.md.example](../templates/AGENTS.md.example)）明确硬规：**首轮必读当前仓 `AGENTS.md` 与 `AGENTS.local.md`（若存在）；方案/调研前须读项目架构索引并对 `src/` 做 `rg` 实证，未举证检索前严禁断言“无既有统一入口”**；
+  - **面向二次开发者的最佳实践**：项目一级 `ARCHITECTURE.md` 应直接点名核心单一真源入口（如鉴权/认人/配置中心的关键类名与文件路径），避免只藏在二级 runbook（运行手册）中导致冷启动漏查与重复造轮子。
 
 ---
 
@@ -181,3 +200,4 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
   - 常规功能与验证逻辑只写**一份实现**，通过异构只读 `reviewer` 把关，严禁多 Agent 并行写同一文件制造合并冲突；
   - **替换旧核心门禁/裁决引擎或方案分叉难以定案时**，显式启动**并行竞稿（至少 3 份，由不同子窗口或不同模型对照产出）**，横向对比方案或做新旧影子双跑（Shadow Replay）定案后，再收敛为单份正式实现。
 - **Agent UI/HTML 自检约定**：前端页面、HTML 报告与可视化产出物一律遵循「代码/API 生成 + 最终视觉验收通过内置浏览器打开 → 读 DOM/交互点击 → 截图自检」，不依赖脆弱的多鼠标 GUI 模拟。
+- **防误 Hook 迭代防拖长约定**：对 `git_guard.py` 等应用层防误 Hook 做增改前，须先锁死 Threat Model（威胁模型）边界（不与 OS 沙箱混淆、不在主线陷入偏门 Shell 词法对抗军备竞赛）；开发与评审返修轮仅跑受影响单测，终审收口再跑全量测试，避免拉长反馈回路。

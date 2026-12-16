@@ -58,9 +58,9 @@
 - **对应文件/命令**：`python3 -m governance replay / diagnose / docs-check / eval`、`docs/04-sidecar-governance-and-exit-codes.md`。
 
 ### 4 角色写域分权
-- **大白话**：把 AI 分成 4 个互不越界的专职角色：`lead`（只管拆单调度）、`coder`（只写业务代码仓）、`distiller`（只整理知识库）、`reviewer`（物理只读评审）。
-- **解决什么痛点**：彻底杜绝“写代码的人自己改测试凑通过”或“评审顺手改源码且绕过门禁”的既当运动员又当裁判员问题。
-- **对应文件/命令**：`AIHUB_WRITE_DOMAIN` 环境变量、`templates/contract.readonly.json`、`scope_guard.py`。
+- **大白话**：把 AI 分成 4 个互不越界的专职角色：`lead`（只管拆单调度，仅放行本项目 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与核实后的本会话 `artifactDirectoryPath`）、`coder`（只写业务代码仓）、`distiller`（只整理知识库）、`reviewer`（物理只读评审）。
+- **解决什么痛点**：彻底杜绝“写代码的人自己改测试凑通过”或“评审顺手改源码且绕过门禁”的既当运动员又当裁判员问题；在 Orca AGY 场景下，用户直发顶层会话默认作 `lead` 仅拦文件写入，保留只读查证并自动豁免受派 Subagent（子智能体）/ Orca Worker（工作节点）。
+- **对应文件/命令**：`AIHUB_WRITE_DOMAIN` 环境变量、`git_guard.py`、`templates/contract.readonly.json`、`scope_guard.py`。
 
 ### 四端诚实矩阵（`enforced` vs `advisory`）
 - **大白话**：如实标明各编码客户端的权限约束强度——Claude Code 与 Codex 为物理强约束（`enforced`），Antigravity 与 Cursor 为建议态（`advisory`）。

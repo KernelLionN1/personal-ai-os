@@ -61,6 +61,8 @@ contract.json（唯一任务契约 · 严格 9 键白名单）
   `schema_version`、`task_id`、`base_commit`、`role`、`task`、`objective`、`readonly`、`allowed_paths`、`checks`。
 - **多 Agent 极简 Handoff 协议**：跨阶段交接（规划 → 编码 → 评审）严禁倾倒原始对话历史，仅传结构化 5 段交接信息（当前目标、已锁定决策、已变更文件、机器验证状态、未决风险与下一步）。
 - **静态样例**：[contract.coding.json](../templates/contract.coding.json) · [contract.readonly.json](../templates/contract.readonly.json)。
+- **统一派单目录收口（3.0 演进）**：派单文件统一落盘至 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/<id>.md`（`aihub brief --out` 与 `git_guard.py`（`lead_orch` 写域下）均经 `workspace_lib.py` 校验并显式拒写旧目录）；历史上分散在各业务仓的 `<repo>/.ai/runs/dispatch/` 仅作**只读历史归档**保留，由 `receipt_check.py` / `live_report_verify.py` 只读兼容验真。另在 3.0 架构中，`chief-of-staff` 已精简收敛为 `lead`（Orca AGY 顶层直发会话默认作 `lead` 仅拦文件写入，详见 [05 · Personal AI OS 3.0 架构总案](05-personal-ai-os-3.0-architecture.md)）。
+- **项目冷启动上下文防漏链**：派单与方案调研前，`ai-context` 自动优先收录当前仓 `AGENTS.md`（`project-agents`）、`docs/ai-context/README.md`（`project-ai-context`）与 `docs/ai-context/ARCHITECTURE.md`（`project-architecture`），并配合全局 `AGENTS.md`（[AGENTS.md.example](../templates/AGENTS.md.example)）的「首轮必读当前仓 `AGENTS.md`/`AGENTS.local.md` + 对 `src/` 做 `rg` 实证」硬规；建议在项目一级 `ARCHITECTURE.md` 直接点名核心单一真源入口（如鉴权/认人/配置中心的类名与文件路径），避免只藏在二级 runbook（运行手册）中。
 
 ---
 

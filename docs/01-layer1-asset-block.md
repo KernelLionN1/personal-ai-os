@@ -72,7 +72,7 @@ Layer 2 与 Layer 3 消费资产块时，一律走确定性 CLI（`stdout` 仅�
 
 | CLI 接口 | 核心职责 | 确定性与 `Fail-Closed` 契约 |
 | --- | --- | --- |
-| **`ai-context --cwd <dir> --query "<task>" --json`** | 跨 Worktree 自动溯源主仓，按任务装配有序、限量冷启动上下文 | 底层检索异常时显式返回 `degraded: true` 或 `exit 3`，**严禁静默返回空列表**。 |
+| **`ai-context --cwd <dir> --query "<task>" --json`** | 跨 Worktree 自动溯源主仓，优先自动纳入当前仓 `AGENTS.md`（`project-agents`）、`docs/ai-context/README.md`（`project-ai-context`）与 `docs/ai-context/ARCHITECTURE.md`（`project-architecture`），按任务装配有序、限量冷启动上下文（建议一级 `ARCHITECTURE.md` 直接点名核心真源入口类名与路径） | 底层检索异常时显式返回 `degraded: true` 或 `exit 3`，**严禁静默返回空列表**。 |
 | **`ai-memory`** | 任务结束复盘与高信号经验候选审查（`importance >= 4`） | 隔离临时纠偏与核心规则写权限；只有经人工确认的系统性经验才晋升至规范或 `llm_wiki/`。 |
 | **`aihub vault check-write --json`** | 写入知识库前的硬性安全门禁 | 拦截 `dailyStore/` 已有文件覆写、越界/符号链接逃逸及 `llm_wiki/_meta/articles.json` 重复词条；违规一律 `exit 2`。 |
 | **`mcp-call`** | 低频外部 MCP 按需单次拉起桥接 | 支持 `servers` / `tools` / `call`，替代常驻 MCP 进程。 |
