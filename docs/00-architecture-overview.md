@@ -2,9 +2,9 @@
 
 # 00 · 架构总览（2.0 三层轻量核心基线 + 3.0 升级指引）
 
-> **3.0 升级指引**：Personal AI OS 已演进至 **3.0（4 步研发流水线与自循环架构）**——引入双顶层目标（减少人类注意力税 + AI-Native 自循环）、`lead`（≤ 1.5 KB）四角色写域分权、四端 `enforced | advisory` 诚实矩阵、统一 `~/ws/logs/` 运行态、`fix_loop` + `governance replay` 三道熔断、4 列交付看板与 `/correct` 五门禁硬闭环。**新读者建议先看 [术语速查与前置概念（GLOSSARY）](GLOSSARY.md)，完整 3.0 总案请直接阅读 [05 · Personal AI OS 3.0 架构总案与自循环蓝图](05-personal-ai-os-3.0-architecture.md)**；本册保留为 2.0 三层核心与侧边治理 SPI 的基础分层参考。
+> **3.0 升级指引**：Personal AI OS 已演进至 **3.0（4 步研发流水线与自循环架构）**——引入双顶层目标（减少人类注意力税 + AI-Native 自循环）、`lead`（≤ 1.5 KB）4 类 Agent 读写权限（谁能改什么）、四端 `enforced | advisory` 诚实矩阵、统一 `~/ws/logs/` 运行态、`fix_loop` + `governance replay` 三道熔断、4 列交付看板、模板 SSOT（`registry.yaml`）与 `/correct` 五门禁硬闭环。**新读者建议先看 [术语速查与前置概念（GLOSSARY）](GLOSSARY.md)，完整 3.0 总案请直接阅读 [05 · Personal AI OS 3.0 架构总案与自循环蓝图](05-personal-ai-os-3.0-architecture.md)**；本册保留为 2.0 三层核心与侧边治理 SPI 的基础分层参考。
 
-> **本册定位**：Personal AI OS 2.0 的三层轻量核心边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态聚合统一打开 `harness-console`（`http://127.0.0.1:8787`）；本册**不写死动态提交 SHA 与 Skill 总数**。
+> **本册定位**：Personal AI OS 2.0 的三层轻量核心边界契约与红线基线。实时版本锁统一查阅 `~/ws/env/bootstrap/lock.json`，实时技能/工具清单统一查阅 `~/ws/env/MANIFEST.md`，运行期只读状态由 CLI + JSON 探针快照（`ops_probes` / `doc_drift_probe` / `kanban_cli`）产出并可按需接入轻量可视化控制台（可选，非必装；原 Go `harness-console` 已退役）；本册**不写死动态提交 SHA 与 Skill 总数**。
 > - 交互画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 快速上手入口：[README](../README.md)
 
 ---
@@ -26,14 +26,14 @@
 │  原生宿主（Codex / Claude Code / Cursor / Antigravity）+ Orca 原生运行态     │
 │  事前：git_guard.py（全局唯一真源，Fail-Closed）                             │
 │  事后：scope_guard / verify_router / receipt_check / with_live_service       │
-│  后台只读打杂：janitor_agent（低频定时整理） · 只读观测：harness-console     │
+│  确定性运维探针：ops_probes + doc_drift_probe · 可选 CLI+JSON 轻量控制台     │
 └───────────────────────────────────────┬──────────────────────────────────────┘
                                         │  仅通过确定性 CLI (--json) 单向消费
                                         │  （AST 单测 test_layer_boundary 锁死 0 反向依赖）
                                         ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Layer 1 · 静态资产块（Static Asset Block · 0 执行态）                         │
-│  capabilities/{skills,rules,agents,mcp,scripts} · exit_codes.json（单一真源）│
+│  capabilities/{skills,rules,agents,mcp,templates,scripts} · exit_codes.json  │
 │  Three-Zone Vault（dailyStore / glossary / llm_wiki）                        │
 │  对外 CLI：aihub · ai-context · ai-memory · mcp-call · ai-html               │
 └───────────────────────────────────────┬──────────────────────────────────────┘
@@ -86,7 +86,7 @@
 
 | 执行轨道 | 触发特征 | 执行路径 | 仪式成本 |
 | --- | --- | --- | --- |
-| **轨道 A · 原生直跑** | 单会话、局部改动、日常修 Bug、快速问答与资料调研 | 直接在 Codex / Claude Code / Cursor / Antigravity 对话；依靠薄 `AGENTS.md`、按需 `ai-context --json` 与事前 `git_guard.py` | 零外部编译器、零契约 JSON、零中间状态文件 |
+| **轨道 A · 原生直跑** | 单会话、局部改动、日常修 Bug、快速问答与资料调研 | 可统一经 **Orca CLI 终端**发起（零契约零编排；Orca 仍为可选），也可直接在 Codex / Claude Code / Cursor / Antigravity 对话；依靠薄 `AGENTS.md`、按需 `ai-context --json` 与事前 `git_guard.py` | 零外部编译器、零契约 JSON、零中间状态文件 |
 | **轨道 B · 参谋长受控编排** | 跨模块/多文件协作、独立只读评审、高风险架构重构、多 Worktree 并行 | `chief-of-staff` 对齐计划 → 同源 9 键 `contract.json` + `aihub brief` → 动态分批派 Subagent / Orca Worker → 毫秒级无状态门禁链（`scope_guard` / `verify_router` / `receipt_check`）→ 按需交侧边 `governance/` 诊断 | 确定性命令可复现、每步有机器回执 |
 
 ### 3.2 「确定性 CLI」vs「LLM 语义判断」切分
@@ -111,10 +111,10 @@
 │   ├── capabilities/                          #   [Git A] Layer 1 静态真源 + Layer 2 无状态门禁脚本 + 单测
 │   │   └── scripts/
 │   │       ├── 资产侧：aihub / aihub_core / context_loader / mcp-call / memory_review / exit_codes.json
-│   │       └── 执行侧：hooks/git_guard / verify_router / receipt_check / with_live_service / janitor_agent
+│   │       └── 执行侧：hooks/git_guard / verify_router / receipt_check / with_live_service / ops_probes / doc_drift_probe
 │   ├── governance/                            #   [Git E] 独立侧边只读治理包（SPI / 熔断器 / docs-check）
 │   ├── projects/                              #   [Git D] 项目级共享资产唯一真源（跨 Worktree 共享）
-│   │   ├── _shared/                           #     跨项目导航与只读控制台源码（harness-console）
+│   │   ├── _shared/                           #     跨项目导航与共享索引（原 Go harness-console 已退役）
 │   │   └── <repo>/                            #     context / factory (scope_guard, pre_review_check, ctrim) / summaries
 │   ├── upstream/cli/                          #   第三方源码 CLI，经 wrapper 暴露至 ~/.local/bin/
 │   ├── bootstrap/                             #   [Git C] Brewfile + bootstrap.sh + lock.json + secrets/*.enc.json

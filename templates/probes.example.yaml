@@ -52,8 +52,7 @@
       "ref": "main",
       "prod_prefixes": [
         "capabilities/scripts/",
-        "governance/governance/",
-        "projects/_shared/harness-console/"
+        "governance/governance/"
       ],
       "exclude_patterns": [
         "docs/",

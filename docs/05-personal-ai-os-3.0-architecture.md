@@ -4,7 +4,7 @@
 
 > **本册定位**：Personal AI OS 3.0 的公开架构总案与演进路线图，承接并升级 [00 · 架构总览（2.0 三层轻量核心基线）](00-architecture-overview.md)；首次阅读建议先看 [术语速查与前置概念（GLOSSARY）](GLOSSARY.md)。
 > - 交互式画布：[architecture-workbench.canvas](../diagrams/architecture-workbench.canvas) · 全景总览：[README](../README.md)
-> - 配套静态模板：[exit_codes.example.json](../templates/exit_codes.example.json) · [probes.example.yaml](../templates/probes.example.yaml) · [harness-bench.example.json](../templates/harness-bench.example.json)
+> - 配套静态模板：[exit_codes.example.json](../templates/exit_codes.example.json) · [agent-receipt.example.md](../templates/agent-receipt.example.md) · [state-machine.example.md](../templates/state-machine.example.md) · [probes.example.yaml](../templates/probes.example.yaml) · [harness-bench.example.json](../templates/harness-bench.example.json)
 
 ---
 
@@ -29,7 +29,7 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 
 ### 1.2 保留四条防重型硬红线
 
-1. **轨道 A 日常直跑**：普通单会话任务零契约、零中间文件、原生编码端直跑；仅跨 `Worktree（工作树）` 派单、多模块并行、独立评审或外循环入队时切入自动化主流程（轨道 B）。
+1. **轨道 A 日常直跑**：普通单会话任务零契约、零中间文件，可统一经 **Orca CLI 终端**发起（零契约零编排；Orca 仍为可选，也可直接在原生编码端对话）；仅跨 `Worktree（工作树）` 派单、多模块并行、独立评审或外循环入队时切入自动化主流程（轨道 B）。
 2. **无常驻守护进程 / 无数据库 + 统一 `~/ws/logs/` 运行态**：单机运行态 100% 交由 Orca 原生承载，新增运行态控制器均为**按事件调用的薄 CLI（命令行界面）**与本地原子 JSONL（按行分隔的 JSON）文件。所有本机运行态日志（`hook_audit.jsonl`、`fact_events.jsonl`、`ops_probes.json`）、交付看板（`~/ws/logs/kanban/cards.jsonl`）、执行切片归档（`~/ws/logs/runs/`）、临时目录（`~/ws/logs/tmp/`）与私有凭证（`~/ws/logs/secrets/`，`chmod 700`）统一归口至 `~/ws/logs/`，取代历史分散的 `~/ws/scratch/`。
 3. **侧边治理零反向依赖**：`~/ws/env/governance/` 保持纯 Python 3.11+ 标准库，`capabilities/` 与 `governance/` 双向零静态 `import`，由 `AST（抽象语法树）` 边界单测静态锁死。
 4. **外部副作用永远 HITL**：任何远端推送（`git push`）、远端合入、外部评论/消息回写、生产配置变更或数据库迁移，均须人类显式确认后执行。
@@ -39,7 +39,7 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 - **从「LLM 写格式化文本回执 + 正则猜对错」→「门禁直出结构化 `FactEvent（事实事件）`」**。
 - **从「侧边 `governance/` 孤立空转」→「同轮聚合决定性事件驱动三道熔断与外部锁存」**。
 - **从「教训写入 `memory.jsonl` 沉睡 / 周报无人勾选」→「`/correct` L1–L2（回归单测 / 静态规则）五门禁机械硬闭环」**。
-- **从「人工监控多窗口与肉眼翻 diff」→「4 列交付看板 + 3 行确定性决策头 + 分层抽样 + 主动架构体检探针」**。
+- **从「人工监控多窗口与肉眼翻 diff」→「2 态交付看板 + 3 行确定性决策头 + 分层抽样 + 主动架构体检探针」**。
 
 ---
 
@@ -52,13 +52,13 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
     └─ 5重零信任防线: 验签防重放 → 发送者白名单(屏蔽Bot自激) → 幂等去重 → <untrusted_data>隔离 → 服务端定仓定域
     ▼  IssueEnvelope/v1 (JSON)
 ================================================================================
-2. 任务调度 · lead 拆单派活与策略路由  [Lead / Orca / 写域与分门策略]
+2. 任务调度 · lead 拆单派活与策略路由  [Lead / Orca / 权限与分门策略]
   lead (≤1.5KB · Claude 禁通配 orca* | Codex workspace-write 保 Orca IPC)
-  Orca 原生隔离 Worktree · 四角色写域分权 (lead_orch | code_repo | vault_distill | read_only)
-    ▼  contract.json (9键) + verify_router.py (4档路由)
+  Orca 原生隔离 Worktree · 4 类 Agent 读写权限 (lead_orch | code_repo | vault_distill | read_only)
+    ▼  contract.json (9键) + 模板 SSOT (registry.yaml) + verify_router.py (4档路由)
 ================================================================================
 3. 研发与质检 · 编码 + 门禁 + 评审熔断  [重心倾斜验证与熔断]
-  [实现层] Bounded coder / distiller Worktree + git_guard (写域隔离 + 高危命令拦截)
+  [实现层] Bounded coder / distiller Worktree + git_guard (权限隔离 + 高危命令拦截)
       ▼
   [验证与熔断层 · fix_loop]
     L0 秒级零 Token 短路 (2.4s–24s): scope_guard → pre_review_check (ast-grep+dryer) → ctrim → affected_tests
@@ -73,19 +73,19 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 ================================================================================
 4. 交付看板与复盘 · 看板抽查 + 规则固化 + 巡检  [Hardening, Kanban & Ops]
   `/correct` (`correct_cli`) L1–L2 五门禁微票 (回归单测 / ast-grep warning→error / git_guard / exit_codes)
-  4 列交付看板 (`kanban_cli` + `harness-console` 127.0.0.1:8787 + 受控本地拍板)
-  主动架构体检探针 (`arch_audit_probe`) · 12 题回归基准 (`bench_runner`) · 确定性运维探针核 (`ops_probes`)
-  [退场/降级] 文本正则回执检查削减 · LLM 定时周报退役 · `ai-memory` 降为 14 天 TTL (缓存有效期) L5 备忘
+  2 态交付看板 (`kanban_cli`: `open`/`resolved` + `hitl`/`sampling` 派生泳道 + 可选轻量可视化控制台，经 CLI + JSON 消费快照)
+  主动架构体检探针 (`arch_audit_probe`) · 12 题回归基准 (`bench_runner`) · 确定性运维探针核 (`ops_probes` + `doc_drift_probe`)
+  [退场/降级] 原 Go `harness-console` 与 `janitor_agent` 退役 · 禁止 AI 自造回执模板 · `ai-memory` 降为 14 天 TTL (缓存有效期) L5 备忘
 ================================================================================
 ```
 
 ---
 
-## 三、四角色写域分权与四端诚实安全边界矩阵
+## 三、4 类 Agent 读写权限（谁能改什么）与四端诚实安全边界矩阵
 
-### 3.1 四角色写域分权
+### 3.1 4 类 Agent 读写权限（谁能改什么）
 
-| 角色 / Profile | 写域边界（`AIHUB_WRITE_DOMAIN`） | 核心职责 |
+| 角色 / Profile | 读写权限边界（`AIHUB_WRITE_DOMAIN`） | 核心职责 |
 | --- | --- | --- |
 | **`lead`**（精简原 `chief-of-staff`） | `lead_orch`（仅放行本项目 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与经 `transcriptPath` 三要件核实的本会话 `artifactDirectoryPath`，硬保护 `.system_generated` 与 `transcriptPath`（如 `transcript.jsonl`）并显式拒写归档只读的 `.ai/runs/dispatch/`；严禁写业务 `src/`/`tests/` 或 `llm_wiki/`） | 意图对齐、拆票、稀疏指针派单、读机械门禁与熔断裁决、看板 `triage` 与收口；系统提示词压至 `≤ 1.5 KB`，移除冗余流程正文。 |
 | **`coder`** | `code_repo`（仅业务 Git 仓库，禁写 `~/ws/localStore`） | `Vertical Slice TDD（垂直切片测试驱动开发）` 实现与定向最小返修。 |
@@ -100,14 +100,14 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 | --- | --- | --- |
 | **Claude Code** | `enforced` | 顶层 `--agent lead` 仅允许派发 `Agent(coder, reviewer, distiller)`（子代理不可嵌套派生），**严禁通配 `Bash(orca *)`**；`reviewer` 配置 `disallowedTools: Write,Edit,MultiEdit,NotebookEdit` + `PreToolUse` `git_guard.py`。 |
 | **Codex** | `enforced` | `reviewer` 强锁 `sandbox_mode = "read-only"`；`lead` **严禁设 `read-only`**（会阻断 Orca IPC 报 `runtime_access_denied`），保持 `workspace-write` + `git-safety.rules`（不共用 `git_guard.py`）。 |
-| **Antigravity** | `advisory` | `PreToolUse` 挂载 `git_guard.py`；在 Orca AGY 运行态下对顶层用户直发会话默认启用 `lead_orch` 写域门禁（**仅拦文件写入**，经核实 Subagent / Orca Worker 自动豁免），角色工具白名单仍为建议态，事后必须通过 `scope_guard.py` 机械核查。 |
+| **Antigravity** | `advisory` | `PreToolUse` 挂载 `git_guard.py`；在 Orca AGY 运行态下对顶层用户直发会话默认启用 `lead_orch` 权限门禁（**仅拦文件写入**，经核实 Subagent / Orca Worker 自动豁免），角色工具白名单仍为建议态，事后必须通过 `scope_guard.py` 机械核查。 |
 | **Cursor** | `advisory` | 原生无子代理工具白名单，且不覆写 `.cursor/hooks.json`（保护 Orca 状态）；**严禁 Cursor 单独承担单向门审批或自审自合**。 |
 
-**Orca AGY 默认顶层主控写域门禁与诚实边界**：
+**Orca AGY 默认顶层主控权限门禁与诚实边界**：
 
 - **仅拦文件写入、保留只读查证**：Orca AGY 用户直发顶层会话默认视作 `lead`（`lead_orch`），保留只读工具查证与普通 Git 命令（仍保留高危 Git 拦截），**仅拦截文件写入**，引导源码、测试、文档与知识库写入交由 Subagent（子智能体）或 Orca Dispatched Worker（受派工作节点）执行；
 - **严格核实的双写白名单 + 信任锚点硬保护**：`lead_orch` 仅放行本项目统一派单目录 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/` 与经 `transcriptPath` 三要件（`artifactDirectoryPath` 末段匹配 `conversationId`、路径无软链且其内存在真实常规 `transcriptPath` 文件）Fail-Closed 核实的本会话 `artifactDirectoryPath`，并对 `.system_generated` 与 `transcriptPath`（如 `transcript.jsonl` 及其父级，兼容 APFS 大小写不敏感）施加硬保护，防止会话自我篡改豁免凭据；
-- **受派会话自动豁免**：经核实的 AGY Subagent 与 Orca Dispatched Worker 自动豁免默认 `lead_orch` 写域，按受派角色写域执行；
+- **受派会话自动豁免**：经核实的 AGY Subagent 与 Orca Dispatched Worker 自动豁免默认 `lead_orch` 权限拦截，按受派角色权限执行；
 - **诚实安全边界**：该机制属于**应用层 Hook（钩子）防误护栏**，**不等同于 OS（操作系统）沙箱**；Codex 端不共用 `git_guard.py`（依赖自身 `sandbox_mode` 与 `git-safety.rules`）；解释器内联写（如 `python -c` / `node -e`）依赖项目规则与原生沙箱兜底，不在 Hook 主线陷入词法对抗。
 
 ---
@@ -124,17 +124,17 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
   1. **L0 零 Token 短路**：静态门禁与受影响单测未全绿，绝不拉起任何 `reviewer` LLM。
   2. **重试与震荡熔断**：`MAX_RETRIES = 3`（至多 2 次定向最小修复）；命中 `FATAL` / `PREFLIGHT` / 外部副作用零重试直报 `ESCALATE`；连续同签名失败或 **A→B→A 震荡**立即 `ESCALATE`。
   3. **最小违规上下文**：返修仅传 `minimal_fix_brief` + 失败 `file:line` + 失败命令，严禁传入全量历史对话。
-  4. **写域收敛锁**：第 2 轮返修自动收紧 `contract.json` 的 `allowed_paths` 至本次违规文件及对应测试。
+  4. **可写路径收敛锁**：第 2 轮返修自动收紧 `contract.json` 的 `allowed_paths` 至本次违规文件及对应测试。
 - **单向门 vs 双向门分级放行**：
   - **双向门**：纯本地可单次 `git revert`、未命中数据库迁移/Hook/高危路径、L0 全绿 + 异构非 Cursor `reviewer` 给出 `GO` → 允许本地可逆合并并进入分层抽样池（常规 **10%**、返修过 **30%**、Cursor 执行 **50%**）。
   - **单向门**：一切远端 `git push`/外部回写/发消息、数据库迁移、Hook 改动、静态规则升格 `error`、删功能或模糊外部工单 → **100% HITL 逐项人工审批**。
 
-### 4.2 4 列交付看板、3 行确定性决策头与受控本地拍板（`kanban_cli` + `harness-console`）
+### 4.2 2 态交付看板、3 行确定性决策头与可选轻量可视化控制台（`kanban_cli`）
 
-- **4 列状态流转**：`待整理 (submitted)` → `待抽查 (ready_for_sampling)` / `需拍板 (needs_hitl)` → `已结束 (sampled / approved / rejected)`，数据以轻量 `KanbanCard/v1` 原子追加至 `~/ws/logs/kanban/cards.jsonl`（正文与完整日志通过指针指向 `~/ws/logs/runs/<run_id>/`）。
-- **主辅双通道建卡**：主通道由 `fix_loop` 确定性调用 `kanban_cli submit/triage`；辅通道由 `kanban_cli sync-runs` 扫描 `~/ws/logs/runs/` 幂等补录，不依赖客户端脆弱的 `Stop` Hook。
-- **3 行确定性决策头**：所有 `needs_hitl` 卡片强制绑定具体 Commit SHA 与证据哈希，由机器产物直接生成「推荐动作 / 风险一句话 / 门禁与核心 diff 结论」，杜绝模型幻觉摘要。
-- **受控本地拍板（`-enable-kanban-actions`）**：`harness-console`（`http://127.0.0.1:8787`）默认只读；显式开启 `-enable-kanban-actions` 后，仅绑定本机回环地址 + 每次启动生成随机 CSRF（跨站请求伪造）Token，受限调用 `kanban_cli approve / decide / sample`，并提供一键带上下文开聊复制与一键原子 `git revert` 命令。
+- **2 态深模块 + 2 派生泳道**：看板收敛为 **2 态（`open` / `resolved`）+ 2 派生泳道（`hitl` 待拍板 / `sampling` 待抽检）**，需求与执行态由 Git / Orca 只读投影呈现；数据以轻量 `KanbanCard/v1` 原子追加至 `~/ws/logs/kanban/cards.jsonl`（正文与完整日志通过指针指向 `~/ws/logs/runs/<run_id>/`）。
+- **4 子命令极简接口**：统一收口为 **`put` / `resolve` / `list` / `show`**（`fix_loop` 确定性调用 `kanban_cli put` 落卡，无需依赖客户端脆弱的 `Stop` Hook；日常审批、抽检与查询均经 `resolve` / `list` / `show` 幂等完成）。
+- **3 行确定性决策头**：所有 `hitl`（待拍板）卡片强制绑定具体 Commit SHA 与证据哈希，由机器产物直接生成「推荐动作 / 风险一句话 / 门禁与核心 diff 结论」，杜绝模型幻觉摘要。
+- **可选轻量可视化控制台（原 Go `harness-console` 已退役）**：日常拍板与抽检 100% 可通过 `kanban_cli put / resolve / list / show` 独立完成；如需可视化界面，可按需接入**通过 CLI + JSON 消费看板与探针快照的轻量可视化控制台（可选接入，非必装）**，保持默认只读优先，并可一键复制带上下文开聊与原子 `git revert` 命令。
 
 ### 4.3 `/correct` L1–L2 五项机械销账门禁（`correct_cli`）
 
@@ -157,17 +157,16 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 
 - **脱敏不可变快照清单（`step_manifest`）**：每次运行在 `~/ws/logs/runs/<run_id>/steps/<NN>-<step>/` 留存脱敏输入/输出快照、`manifest.json`（含 `sha256` 校验和与端到端阶段耗时），核心 CLI 支持 `--schema` 自发现。
 - **12 题本机回归基准（`bench_runner` + `harness-bench.json`）**：沉淀真实反例为确定性、零副作用、总耗时 `< 5s` 的本机回归探测集（模板见 [templates/harness-bench.example.json](../templates/harness-bench.example.json)），在修改核心 Harness/Skill/Prompt 或切换主力模型时按需运行；通过则静默留档，**仅测出质量退化或耗时异常上涨时**投递 `needs_hitl` 卡片上看板。
-- **确定性运维探针核（`ops_probes`）**：将原 `janitor` 中的确定性体检（脏仓、过期 Worktree、工具链版本、游标健康）抽离为无 LLM、支持 `--dry-run` 的纯脚本核，定时产物写入 `~/ws/logs/ops_probes.json`。
-- **资产生命周期盘点与最近会话轻索引（`harness-console`）**：
-  - 资产面板分 Tab 展示 `Skills / Agents / Rules / MCP / Prompts / Projects`（分页 `≤ 30` 条），标注「常用（30d ≥ 3）/ 偶用（1–2）/ 闲置（0）」，执行 **Skill / 低频 MCP / 高频复用 Prompt 30 天未用降级、90 天未用退役归档至 `archive/`**（Agent 保持 `≤ 5` 扁平常驻）。
-  - 轻量「最近会话」只读索引 Tab 仅索引各客户端 7–14 天活跃会话元数据（时间/端/仓库/首句主题 + 路径与 `resume` 命令复制），不搬运原始全文；仅被看板引用或显式 `/handoff` 留永久指针。
-  - **统一派单只读索引与独立窄化预览（`~/.orca/dispatches/`）**：采用两阶段只读扫描——Phase 1 仅 `lstat` 校验真实目录/常规文件、剔除软链并保留全局计数，按修改时间排序截断前 **120** 条；Phase 2 仅对保留条目按需读取前 **16 KB** 提取 `dispatch_id` 与标题；预览端点（`/api/file-preview`）的独立窄化白名单（仅放行常规 3 层 `.md`，即 `<project>/<topic>/<file>.md`）拒绝软链、隐藏路径与目录穿越。
+- **确定性运维探针核（`ops_probes` + `doc_drift_probe`）**：替代已退役的 `janitor_agent`，收敛为无 LLM、支持 `--dry-run` 的纯脚本核——`ops_probes` 检查脏仓、过期 Worktree、工具链版本与游标健康并输出 `~/ws/logs/ops_probes.json`；`doc_drift_probe` 依据模板 SSOT（`capabilities/templates/registry.yaml`，**禁止 AI 自造回执模板**）自动巡检 `template_id` 合法性与未解析 `{{...}}` 占位符。
+- **资产生命周期盘点与可选轻量可视化控制台**：
+  - 资产按「常用（30d ≥ 3）/ 偶用（1–2）/ 闲置（0）」盘点，执行 **Skill / 低频 MCP / 高频复用 Prompt 30 天未用降级、90 天未用退役归档至 `archive/`**（Agent 保持 `≤ 5` 扁平常驻）。
+  - 原 Go `harness-console` 已退役，改为**通过 CLI + JSON 消费看板与探针快照的轻量可视化控制台（可选接入，非必装）**，可按需只读展示 7–14 天活跃会话元数据与 `~/.orca/dispatches/` 窄化 `.md` 预览（仅放行常规 3 层 `<project>/<topic>/<file>.md`，拒绝软链、隐藏路径与目录穿越）。
 
 ### 4.6 统一派单目录收口与项目冷启动防漏链
 
 - **统一派单目录（`~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/<id>.md`）**：
   - 正式替代历史上分散在各业务仓的 `<repo>/.ai/runs/dispatch/`，后者保留为**只读历史归档**；
-  - **写入口硬拒旧**：`git_guard.py`（`lead_orch` 写域下）与 `aihub brief --out` 统一调用 `workspace_lib.py` 单一深模块校验落入新派单根的路径并**显式拒写旧目录**（`code_repo` 写域未加此拦截），同步拦截软链、项目根平铺、跨项目越界与 `..` 目录穿越，杜绝 AI 混放；
+  - **写入口硬拒旧**：`git_guard.py`（`lead_orch` 权限下）与 `aihub brief --out` 统一调用 `workspace_lib.py` 单一深模块校验落入新派单根的路径并**显式拒写旧目录**（`code_repo` 权限未加此拦截），同步拦截软链、项目根平铺、跨项目越界与 `..` 目录穿越，杜绝 AI 混放；
   - **读校验双兼容**：`receipt_check.py` 与 `live_report_verify.py` 通过 `workspace_lib.py` 同时支持新根校验与历史 `<repo>/.ai/runs/dispatch/` 只读兼容，并以非阻塞常规文件校验防止 FIFO（命名管道）读卡死。
 - **项目冷启动上下文防漏链（`ai-context` + 全局 `AGENTS.md` + 一级 `ARCHITECTURE.md`）**：
   - `ai-context`（`context_loader.py`）跨 Worktree 自动溯源主仓后，优先自动将当前仓根目录 `AGENTS.md`（`project-agents`）、`docs/ai-context/README.md`（`project-ai-context`）与 `docs/ai-context/ARCHITECTURE.md`（`project-architecture`）纳入受限输出，解决跨目录/跨端启动漏读项目规范的问题；
@@ -180,7 +179,7 @@ Personal AI OS 3.0 将一切架构决策收敛至**双核心最高目标**：
 
 | 阶段 | 核心交付 | 验收与收敛标准 |
 | --- | --- | --- |
-| **Phase 1 · 夯基** | 清理安全债与硬编码环境依赖；统一 `exit_codes.json` 与 `FactEvent/v1`；落实四角色写域分权与四端诚实矩阵；打通 `governance replay` 同轮聚合与 `ops_probes` 确定性运维核。 | AST 双向零 `import` 锁死；未知码与硬熔断 100% 锁存；`harness-console` 接入 `FactEvent` 与运维探针。 |
+| **Phase 1 · 夯基** | 清理安全债与硬编码环境依赖；统一 `exit_codes.json` 与 `FactEvent/v1`；落实 4 类 Agent 读写权限与四端诚实矩阵；打通 `governance replay` 同轮聚合与 `ops_probes` + `doc_drift_probe` 确定性运维探针核。 | AST 双向零 `import` 锁死；未知码与硬熔断 100% 锁存；CLI + JSON 稳定输出 `FactEvent` 与运维探针快照（供可选轻量控制台消费）。 |
 | **Phase 2A · 内循环与看板减税** | 串联 `fix_loop` 影子闭环（L0 秒级短路 → L1 异构审查 → L2 熔断返修 → `kanban_cli` 双通道建卡）；落地 3 行确定性决策头、注意力税与四项反向护栏、双向门受控批量归档；上线 `arch_audit_probe` 只读提案探针。 | 首次失败反馈 `2.4s–24s`；零串票、零错放、单向门不可降级；混合批次批量归档原子拒绝。 |
 | **Phase 2B · 硬闭环与回归基准** | 上线 `correct_cli` 五门禁机械销账闭环；影子双跑零漂移后放开双向门本地可逆合并并削减旧文本正则；上线受控本地拍板、资产盘点与最近会话索引；落地 `step_manifest` 与 `bench_runner` 12 题本机回归基准。 | 高频人工打断可沉降为 L1/L2 护栏；12 题基准 `< 5s` 全绿且零副作用。 |
 | **Phase 3 · 公开仓同步** | 同步脱敏架构总案、3.0 交互画布与静态模板至公开蓝图仓。 | 全量脱敏扫描与 `.githooks/pre-push` 零命中通过。 |

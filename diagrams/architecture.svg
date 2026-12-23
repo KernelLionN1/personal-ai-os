@@ -177,7 +177,7 @@
 
       <rect x="550" y="406" width="168" height="28" rx="8" fill="#FFFDF9" stroke="#4D7C5B" stroke-width="1.1" filter="url(#sketch)"/>
       <text x="634" y="424" class="hand" font-size="11.5" fill="#1F1E1C" text-anchor="middle">
-        <tspan class="mono" font-weight="700" fill="#2F5D3E">janitor_agent</tspan>（打杂）
+        <tspan class="mono" font-weight="700" fill="#2F5D3E">ops_probes</tspan>（探针核）
       </text>
     </g>
 
@@ -237,7 +237,7 @@
 
       <!-- CLI footer -->
       <text x="60" y="616" class="mono" font-size="11" fill="#78716C">
-        CLI: aihub · ai-context · ai-memory · mcp-call · ai-html · harness-console
+        CLI: aihub · ai-context · ai-memory · mcp-call · ai-html · ops_probes
       </text>
     </g>
   </g>

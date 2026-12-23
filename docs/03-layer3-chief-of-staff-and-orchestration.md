@@ -36,7 +36,7 @@
 
 ### 3.1 动态比例双轨
 不设定僵化的 90/10 配额，按任务复杂度动态切换：
-- **轨道 A（原生直跑）**：单文件/局部改动、快速修 Bug、查文档、小实验 → 原生编码端直跑，零契约、零额外仪式。
+- **轨道 A（原生直跑）**：单文件/局部改动、快速修 Bug、查文档、小实验 → 可统一经 **Orca CLI 终端**发起（零契约零编排；Orca 仍为可选），也可直接在原生编码端对话，零契约、零额外仪式。
 - **轨道 B（参谋长受控编排）**：跨模块特性、多 Worktree 并行、核心重构、独立评审 → 启用 `chief-of-staff` + 同源 `contract.json` + Orca Worktree 隔离。
 
 ### 3.2 同源 9 键 `contract.json` 闭环
@@ -59,9 +59,9 @@ contract.json（唯一任务契约 · 严格 9 键白名单）
 
 - **合法 9 键白名单**（`aihub_core/agents.py:ALLOWED_CONTRACT_KEYS`）：
   `schema_version`、`task_id`、`base_commit`、`role`、`task`、`objective`、`readonly`、`allowed_paths`、`checks`。
-- **多 Agent 极简 Handoff 协议**：跨阶段交接（规划 → 编码 → 评审）严禁倾倒原始对话历史，仅传结构化 5 段交接信息（当前目标、已锁定决策、已变更文件、机器验证状态、未决风险与下一步）。
-- **静态样例**：[contract.coding.json](../templates/contract.coding.json) · [contract.readonly.json](../templates/contract.readonly.json)。
-- **统一派单目录收口（3.0 演进）**：派单文件统一落盘至 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/<id>.md`（`aihub brief --out` 与 `git_guard.py`（`lead_orch` 写域下）均经 `workspace_lib.py` 校验并显式拒写旧目录）；历史上分散在各业务仓的 `<repo>/.ai/runs/dispatch/` 仅作**只读历史归档**保留，由 `receipt_check.py` / `live_report_verify.py` 只读兼容验真。另在 3.0 架构中，`chief-of-staff` 已精简收敛为 `lead`（Orca AGY 顶层直发会话默认作 `lead` 仅拦文件写入，详见 [05 · Personal AI OS 3.0 架构总案](05-personal-ai-os-3.0-architecture.md)）。
+- **多 Agent 极简 Handoff 与模板 SSOT 协议**：跨阶段交接（规划 → 编码 → 评审）与 Agent 交卷严禁倾倒原始对话历史或**由 AI 自造回执模板**；统一按 `capabilities/templates/registry.yaml` 选路（≤20 行极简回执、状态机等文档规范），并由 `doc_drift_probe` 校验 `template_id` 与占位符漂移。
+- **静态样例**：[contract.coding.json](../templates/contract.coding.json) · [contract.readonly.json](../templates/contract.readonly.json) · [agent-receipt.example.md](../templates/agent-receipt.example.md) · [state-machine.example.md](../templates/state-machine.example.md)。
+- **统一派单目录收口（3.0 演进）**：派单文件统一落盘至 `~/.orca/dispatches/<project_key>/<YYYYMMDD-topic>/<id>.md`（`aihub brief --out` 与 `git_guard.py`（`lead_orch` 权限下）均经 `workspace_lib.py` 校验并显式拒写旧目录）；历史上分散在各业务仓的 `<repo>/.ai/runs/dispatch/` 仅作**只读历史归档**保留，由 `receipt_check.py` / `live_report_verify.py` 只读兼容验真。另在 3.0 架构中，`chief-of-staff` 已精简收敛为 `lead`（Orca AGY 顶层直发会话默认作 `lead` 仅拦文件写入，详见 [05 · Personal AI OS 3.0 架构总案](05-personal-ai-os-3.0-architecture.md)）。
 - **项目冷启动上下文防漏链**：派单与方案调研前，`ai-context` 自动优先收录当前仓 `AGENTS.md`（`project-agents`）、`docs/ai-context/README.md`（`project-ai-context`）与 `docs/ai-context/ARCHITECTURE.md`（`project-architecture`），并配合全局 `AGENTS.md`（[AGENTS.md.example](../templates/AGENTS.md.example)）的「首轮必读当前仓 `AGENTS.md`/`AGENTS.local.md` + 对 `src/` 做 `rg` 实证」硬规；建议在项目一级 `ARCHITECTURE.md` 直接点名核心单一真源入口（如鉴权/认人/配置中心的类名与文件路径），避免只藏在二级 runbook（运行手册）中。
 
 ---
@@ -76,7 +76,8 @@ contract.json（唯一任务契约 · 严格 9 键白名单）
 | **`coder`** | 受 `allowed_paths` 约束写业务码 | Layer 2 写叶子 | 在独立 Worktree 中 Red→Green TDD 落地并自测 |
 | **`code-reviewer`** | 严格只读（`AIHUB_READONLY=1`） | Layer 2 读叶子 | 双轴评审；按需挂 `code-audit`（含 `ub-mode` 三 CLI：`dryer`/`crapper`/`mutator` + `run_ub_diff.py`）/ `live-verify-gate` |
 | **`content-distiller`** | 受 `vault check-write` 约束 | Layer 2 内容叶子 | 多媒介拆解，沉淀至 `dailyStore/` 或经门禁入 `llm_wiki/` |
-| **`janitor`** | 业务仓严格只读 | Layer 2 后台低频 | 定时摘要与巡检，单向投递收件区，永不自动改代码 |
+
+> 注：早期 `janitor_agent` 已退役，原定时运维与文档巡检收敛为 Layer 2 确定性无 LLM 探针核（`ops_probes` + `doc_drift_probe`），对业务仓严格只读。
 
 ---
 
